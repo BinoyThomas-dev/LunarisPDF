@@ -32,7 +32,8 @@ public static class PdfFormService
             using var doc = PdfReader.Open(pdfPath, PdfDocumentOpenMode.ReadOnly);
             if (doc.AcroForm == null || doc.AcroForm.Fields == null) return items;
 
-            for (int i = 0; i < doc.AcroForm.Fields.Count; i++)
+            int fieldCount = doc.AcroForm.Fields.Count();
+            for (int i = 0; i < fieldCount; i++)
             {
                 var field = doc.AcroForm.Fields[i];
                 if (field == null || string.IsNullOrWhiteSpace(field.Name)) continue;
@@ -85,7 +86,8 @@ public static class PdfFormService
         else
             doc.AcroForm.Elements.Add("/NeedAppearances", new PdfBoolean(true));
 
-        for (int i = 0; i < doc.AcroForm.Fields.Count; i++)
+        int fieldCount = doc.AcroForm.Fields.Count();
+        for (int i = 0; i < fieldCount; i++)
         {
             var field = doc.AcroForm.Fields[i];
             if (field == null || string.IsNullOrWhiteSpace(field.Name)) continue;

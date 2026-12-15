@@ -25,6 +25,7 @@ public sealed class BatchPdfService
     private readonly PdfOptimizerService _optimizer = new();
     private readonly PdfToolsService _tools = new();
     private readonly OfficeConversionService _converter = new();
+    private readonly PdfRenderService _renderer = new();
 
     public Task<BatchRunSummary> RunBatchAsync(
         IReadOnlyList<string> inputFiles,
@@ -105,12 +106,12 @@ public sealed class BatchPdfService
                             _tools.ProtectPdf(src, pwd, pwd + "_owner", allowPrint: true, allowCopy: false, Path.Combine(outputDirectory, $"{stem}_protected.pdf"));
                             break;
                         case BatchOperationKind.ExportToWord:
-                            _converter.ConvertPdfToWord(src, Path.Combine(outputDirectory, $"{stem}.docx"));
+                            _converter.ConvertPdfToWord(src, Path.Combine(outputDirectory, $"{stem}.docx"), preserveVisualLayoutAsImages: false);
                             break;
                         case BatchOperationKind.ExportToPng:
                             string imgSub = Path.Combine(outputDirectory, $"{stem}_pages");
                             Directory.CreateDirectory(imgSub);
-                            _converter.ConvertPdfToImages(src, imgSub, "png");
+                            _renderer.ExportAllPagesToPng(src, imgSub);
                             break;
                     }
                     succeeded++;
