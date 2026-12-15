@@ -29,6 +29,7 @@ public sealed class AppSettings
     public AppThemeMode Theme { get; set; } = AppThemeMode.Dark;
     public ReadingMode ReadingMode { get; set; } = ReadingMode.Daylight;
     public bool TwoPageView { get; set; } = false;
+    public bool ContinuousScroll { get; set; } = true;
     public bool ShowThumbnails { get; set; } = true;
     public bool ShowToolsPanel { get; set; } = false;
     public bool AutoCheckUpdates { get; set; } = true;
@@ -43,6 +44,7 @@ public sealed class AppSettings
     public List<string> RecentFiles { get; set; } = new();
     public List<DocumentSessionItem> LastOpenTabs { get; set; } = new();
     public List<SignatureRequestRecord> SignatureRequests { get; set; } = new();
+    public Dictionary<string, List<int>> UserBookmarks { get; set; } = new();
 
     public void RecordRecentFile(string filePath)
     {

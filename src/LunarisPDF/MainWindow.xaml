@@ -69,6 +69,8 @@
                         <MenuItem Header="Save As Copy..." Click="SaveAsCopy_Click"/>
                         <Separator Style="{StaticResource SmoothMenuSeparator}"/>
                         <MenuItem Header="Convert Office &amp; Images..." Click="ConvertHub_Click"/>
+                        <MenuItem Header="Batch Processing Studio..." Click="BatchProcess_Click"/>
+                        <MenuItem Header="Fill Interactive PDF Form..." Click="FillForm_Click"/>
                         <MenuItem Header="Print to PDF..." Click="PrintToPdf_Click"/>
                         <MenuItem Header="Print... (Ctrl+P)" Click="Print_Click"/>
                         <Separator Style="{StaticResource SmoothMenuSeparator}"/>
@@ -187,6 +189,7 @@
                         <Button Style="{StaticResource RibbonTileButton}" Click="AddText_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Add Text" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Typewriter" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="Highlight_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Highlight" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Band" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="StickyNote_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Sticky Note" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Annotate" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource RibbonTileButton}" Click="FillForm_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Fill Form" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="AcroForm" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Rectangle Width="1" Height="36" Fill="{DynamicResource BorderSubtleBrush}" Margin="8,0"/>
                         <Button Style="{StaticResource RibbonTileButton}" Click="CopyPageText_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Copy Text" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Current Page" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="OcrScan_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Scan to OCR" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AmberBrush}"/><TextBlock Text="Editable PDF" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
@@ -214,6 +217,7 @@
                             <StackPanel HorizontalAlignment="Center"><TextBlock Text="Restructure Studio" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Update In-Place" FontSize="10" Opacity="0.85"/></StackPanel>
                         </Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="Optimize_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Optimize Size" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource SuccessBrush}"/><TextBlock Text="Compress PDF" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource RibbonTileButton}" Click="BatchProcess_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Batch Studio" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="Bulk 100 PDFs" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="Merge_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Merge PDFs" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Combine" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="Split_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Split / Extract" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Page Ranges" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Rectangle Width="1" Height="36" Fill="{DynamicResource BorderSubtleBrush}" Margin="8,0"/>
@@ -243,6 +247,8 @@
                         <Button Style="{StaticResource RibbonTileButton}" Click="TwoPage_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="2-Page Spread" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Facing" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="FitWidth_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Fit Width" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Auto Zoom" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="FitPage_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Fit Page" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Full Page" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button x:Name="ContinuousScrollBtn" Style="{StaticResource RibbonTileButton}" Click="ToggleContinuousScroll_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Smooth Scroll" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource SuccessBrush}"/><TextBlock Text="Continuous" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource RibbonTileButton}" Click="ToggleReaderMode_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Reader View" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="Ctrl+Shift+R" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource RibbonTileButton}" Click="FullScreen_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Focus Mode" FontWeight="SemiBold" FontSize="12"/><TextBlock Text="F11" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Rectangle Width="1" Height="36" Fill="{DynamicResource BorderSubtleBrush}" Margin="8,0"/>
                         <Button Style="{StaticResource RibbonTileButton}" Click="ToggleTheme_Click"><StackPanel HorizontalAlignment="Center"><TextBlock Text="Display Mode" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="Light / Dark" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
@@ -298,6 +304,21 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </TabItem>
+                    <TabItem Header="Contents" Style="{StaticResource SegmentedTabItem}">
+                        <DockPanel Margin="6,6,6,6">
+                            <Button DockPanel.Dock="Top" Content="+ Bookmark This Page" Style="{StaticResource ToolbarButton}" HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="AddUserBookmark_Click"/>
+                            <ListBox x:Name="OutlineList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}" SelectionChanged="OutlineList_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="2,3">
+                                            <TextBlock Text="{Binding PageLabel}" DockPanel.Dock="Right" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </TabItem>
                     <TabItem Header="Search" Style="{StaticResource SegmentedTabItem}">
                         <ListBox x:Name="SearchResultsList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextPrimaryBrush}" SelectionChanged="SearchResultsList_SelectionChanged">
                             <ListBox.ItemTemplate>
@@ -314,12 +335,12 @@
 
             <!-- Center Document Canvas + Interactive Text Selection Overlay + Home Dashboard -->
             <Grid Grid.Column="1">
-                <ScrollViewer x:Name="PageScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="26">
+                <ScrollViewer x:Name="PageScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="26" PreviewMouseWheel="PageScroller_PreviewMouseWheel">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
                         <Border CornerRadius="6" Background="{DynamicResource BgRibbonBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Padding="3" Margin="0,0,10,0">
                             <Grid>
                                 <Image x:Name="PageImage" Stretch="None"/>
-                                <Canvas x:Name="SelectionCanvas" Background="Transparent" IsHitTestVisible="False"
+                                <Canvas x:Name="SelectionCanvas" Background="Transparent" IsHitTestVisible="True" Cursor="IBeam"
                                         MouseLeftButtonDown="SelectionCanvas_MouseDown"
                                         MouseMove="SelectionCanvas_MouseMove"
                                         MouseLeftButtonUp="SelectionCanvas_MouseUp">
@@ -412,6 +433,7 @@
 
                         <TextBlock Text="UPDATE, RESTRUCTURE &amp; OPTIMIZE" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="2,10,0,7"/>
                         <Button Style="{StaticResource ToolCardButton}" Click="OrganizePages_Click"><StackPanel><TextBlock Text="Restructure &amp; Update PDF" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Reorder, splice, rotate &amp; metadata" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="BatchProcess_Click"><StackPanel><TextBlock Text="Batch Processing Studio" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Optimize, watermark, merge 100 PDFs" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="Optimize_Click"><StackPanel><TextBlock Text="Optimize File Size" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Lossless or 96/150/300 DPI" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="Merge_Click"><StackPanel><TextBlock Text="Merge Multiple PDFs" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Combine files into one PDF" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="Split_Click"><StackPanel><TextBlock Text="Extract Page Ranges" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Split out selected pages" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
@@ -421,6 +443,7 @@
                         <Button Style="{StaticResource ToolCardButton}" Click="ToggleSelectEditMode_Click"><StackPanel><TextBlock Text="Select &amp; Edit Text on Page" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Drag over text to replace in place" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="Sign_Click"><StackPanel><TextBlock Text="Draw / Stamp E-Signature" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Built-in signature pad + date" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="SignatureTracker_Click"><StackPanel><TextBlock Text="Track E-Signatures" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Log requests &amp; email drafts" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
+                        <Button Style="{StaticResource ToolCardButton}" Click="FillForm_Click"><StackPanel><TextBlock Text="Fill Interactive PDF Form" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Fill AcroForm fields &amp; flatten" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="WebForm_Click"><StackPanel><TextBlock Text="Create Web Form" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Export HTML form + PDF form" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
                         <Button Style="{StaticResource ToolCardButton}" Click="OcrScan_Click"><StackPanel><TextBlock Text="Scan to Editable PDF (OCR)" FontWeight="SemiBold" FontSize="12.5"/><TextBlock Text="Offline Windows OCR engine" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/></StackPanel></Button>
 
@@ -439,7 +462,8 @@
             <DockPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Left">
                     <TextBlock x:Name="StatusText" Text="Ready" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,14,0"/>
-                    <TextBlock x:Name="AutoSaveStatusText" Text="AutoSave: On (2m)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource SuccessBrush}"/>
+                    <TextBlock x:Name="AutoSaveStatusText" Text="AutoSave: On (2m)" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,14,0"/>
+                    <TextBlock x:Name="ReadingProgressText" Text="" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -450,7 +474,7 @@
                     <Slider x:Name="ZoomSlider" Width="96" Minimum="50" Maximum="250" Value="100" VerticalAlignment="Center" Margin="2,0" ValueChanged="ZoomSlider_ValueChanged"/>
                     <Button Content="+" Style="{StaticResource ToolbarButton}" MinHeight="22" Padding="6,1" FontSize="12" Click="ZoomIn_Click"/>
                     <TextBlock x:Name="ZoomIndicator" Text="100%" Width="38" TextAlignment="Center" VerticalAlignment="Center" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,12,0"/>
-                    <TextBlock x:Name="VersionStatusText" Text="Blue Moon Foundation - v1.6.0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="VersionStatusText" Text="Blue Moon Foundation - v1.7.0" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -28,6 +28,7 @@ public partial class MainWindow : Window
 
     private readonly List<DocumentTabState> _tabs = new();
     private readonly ObservableCollection<ThumbnailItem> _thumbnails = new();
+    private readonly ObservableCollection<OutlineEntry> _outlineEntries = new();
     private readonly ObservableCollection<SearchHit> _searchHits = new();
     private readonly ObservableCollection<string> _recentFiles = new();
     private readonly Dictionary<string, string> _undoBackups = new(StringComparer.OrdinalIgnoreCase);
@@ -46,11 +47,14 @@ public partial class MainWindow : Window
     private bool _isSelectEditMode;
     private bool _isDraggingSelection;
     private System.Windows.Point _dragStart;
+    private string _lastSelectedText = string.Empty;
+    private DateTime _lastWheelPageTurnUtc = DateTime.MinValue;
 
     public MainWindow()
     {
         InitializeComponent();
         ThumbnailList.ItemsSource = _thumbnails;
+        OutlineList.ItemsSource = _outlineEntries;
         SearchResultsList.ItemsSource = _searchHits;
         RecentFilesList.ItemsSource = _recentFiles;
 
@@ -200,17 +204,17 @@ public partial class MainWindow : Window
         _isSelectEditMode = !_isSelectEditMode;
         HomeSelectEditBtn.Tag = _isSelectEditMode ? "Active" : null;
         EditTabSelectBtn.Tag = _isSelectEditMode ? "Active" : null;
-        SelectionCanvas.IsHitTestVisible = _isSelectEditMode;
-        SelectionCanvas.Cursor = _isSelectEditMode ? System.Windows.Input.Cursors.Cross : System.Windows.Input.Cursors.Arrow;
+        SelectionCanvas.IsHitTestVisible = true;
+        SelectionCanvas.Cursor = _isSelectEditMode ? System.Windows.Input.Cursors.Cross : System.Windows.Input.Cursors.IBeam;
         SelectionRect.Visibility = Visibility.Collapsed;
         SetStatus(_isSelectEditMode
             ? "Select & Edit Text active \u2014 drag a box over any text on the PDF page to edit, copy, or highlight it."
-            : "Select & Edit Text mode turned off.");
+            : "Direct text copy active \u2014 drag over text to copy to clipboard (Ctrl+C).");
     }
 
     private void SelectionCanvas_MouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (!_isSelectEditMode || _activeTab == null || PageImage.ActualWidth < 10) return;
+        if (_activeTab == null || PageImage.ActualWidth < 10) return;
         _isDraggingSelection = true;
         _dragStart = e.GetPosition(SelectionCanvas);
         Canvas.SetLeft(SelectionRect, _dragStart.X);
@@ -257,6 +261,21 @@ public partial class MainWindow : Window
 
         var (extracted, fontPt) = _tools.ExtractSelectedRegionText(
             _activeTab.FilePath, _activeTab.CurrentPage, normLeft, normTop, normRight, normBottom);
+
+        if (!_isSelectEditMode)
+        {
+            _lastSelectedText = extracted?.Trim() ?? string.Empty;
+            if (!string.IsNullOrEmpty(_lastSelectedText))
+            {
+                try { System.Windows.Clipboard.SetText(_lastSelectedText); } catch { }
+                SetStatus($"Copied {_lastSelectedText.Length} character(s) to clipboard (Ctrl+C).");
+            }
+            else
+            {
+                SetStatus("No selectable text in dragged area (use Scan to OCR for scanned pages).");
+            }
+            return;
+        }
 
         var dlg = new EditSelectedTextDialog(extracted, fontPt, _activeTab.CurrentPage) { Owner = this };
         if (dlg.ShowDialog() != true) return;
@@ -530,6 +549,7 @@ public partial class MainWindow : Window
         RebuildTabStrip();
         RenderActivePage();
         _ = LoadThumbnailsAsync(tab);
+        _ = LoadOutlineAsync(tab);
     }
 
     private void RenderActivePage()
@@ -546,6 +566,10 @@ public partial class MainWindow : Window
 
         PageJumpBox.Text = _activeTab.CurrentPage.ToString();
         TotalPagesText.Text = $"/ {_activeTab.PageCount}";
+        ReaderPageStatus.Text = $"Page {_activeTab.CurrentPage} / {_activeTab.PageCount}";
+        int progressPct = _activeTab.PageCount > 0 ? (int)Math.Round(_activeTab.CurrentPage * 100.0 / _activeTab.PageCount) : 0;
+        ReadingProgressText.Text = $"Progress: {progressPct}%";
+        _renderer.PrewarmPageAsync(_activeTab.FilePath, _activeTab.CurrentPage, _activeTab.PageCount, _activeTab.Zoom, _settings.ReadingMode);
         int pct = (int)Math.Round(_activeTab.Zoom * 100);
         ZoomIndicator.Text = $"{pct}%";
         _suppressZoomSlider = true;
@@ -1095,7 +1119,7 @@ public partial class MainWindow : Window
         if (hits.Count == 0) { SetStatus($"No matches for '{q}'."); return; }
         _settings.ShowThumbnails = true;
         SidebarColumn.Width = new GridLength(216);
-        LeftSidebarTabs.SelectedIndex = 1;
+        LeftSidebarTabs.SelectedIndex = 2;
         _activeTab.CurrentPage = hits[0].PageNumber;
         RenderActivePage();
         SetStatus($"Found {hits.Count} match(es) for '{q}'.");
@@ -1190,6 +1214,7 @@ public partial class MainWindow : Window
                 case Key.K: Preferences_Click(sender, e); break;
                 case Key.W: CloseActiveTab_Click(sender, e); break;
                 case Key.Z: UndoLastEdit_Click(sender, e); break;
+                case Key.C: if (!string.IsNullOrEmpty(_lastSelectedText)) { try { System.Windows.Clipboard.SetText(_lastSelectedText); SetStatus("Copied selected text to clipboard."); } catch { } } break;
                 case Key.OemPlus or Key.Add: ZoomIn_Click(sender, e); break;
                 case Key.OemMinus or Key.Subtract: ZoomOut_Click(sender, e); break;
                 case Key.D0: ResetZoom_Click(sender, e); break;
@@ -1306,6 +1331,161 @@ public partial class MainWindow : Window
             ReaderModeBtn.Content = "Reader View";
             SetStatus("Exited Clean Reader View.");
         }
+    }
+
+
+    // =========================================================================
+    // v1.7.0: Continuous Smooth Scroll + Ctrl+Wheel Zoom, Bookmarks/Outline,
+    // Interactive AcroForm Filler, and Batch Processing Studio
+    // =========================================================================
+
+    private void ToggleContinuousScroll_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.ContinuousScroll = !_settings.ContinuousScroll;
+        _settings.Save();
+        SetStatus(_settings.ContinuousScroll
+            ? "Continuous Smooth Scroll enabled \u2014 scroll past page edges to turn pages automatically."
+            : "Continuous Smooth Scroll disabled (manual page stepping).");
+    }
+
+    private void PageScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (_activeTab == null) return;
+
+        if (Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            double delta = e.Delta > 0 ? 0.12 : -0.12;
+            _activeTab.Zoom = Math.Clamp(_activeTab.Zoom + delta, 0.5, 2.5);
+            RenderActivePage();
+            return;
+        }
+
+        if (!_settings.ContinuousScroll) return;
+
+        bool atBottom = PageScroller.VerticalOffset >= PageScroller.ScrollableHeight - 2;
+        bool atTop = PageScroller.VerticalOffset <= 2;
+        var now = DateTime.UtcNow;
+        if ((now - _lastWheelPageTurnUtc).TotalMilliseconds < 140) return;
+
+        if (e.Delta < 0 && atBottom && _activeTab.CurrentPage < _activeTab.PageCount)
+        {
+            e.Handled = true;
+            _lastWheelPageTurnUtc = now;
+            _activeTab.CurrentPage = Math.Min(_activeTab.PageCount, _activeTab.CurrentPage + (_settings.TwoPageView ? 2 : 1));
+            RenderActivePage();
+            PageScroller.ScrollToTop();
+        }
+        else if (e.Delta > 0 && atTop && _activeTab.CurrentPage > 1)
+        {
+            e.Handled = true;
+            _lastWheelPageTurnUtc = now;
+            _activeTab.CurrentPage = Math.Max(1, _activeTab.CurrentPage - (_settings.TwoPageView ? 2 : 1));
+            RenderActivePage();
+            PageScroller.ScrollToBottom();
+        }
+    }
+
+    private async Task LoadOutlineAsync(DocumentTabState tab)
+    {
+        var entries = await Task.Run(() => PdfOutlineService.ExtractOutline(tab.FilePath, tab.PageCount));
+        if (_activeTab != tab) return;
+
+        _outlineEntries.Clear();
+        if (_settings.UserBookmarks.TryGetValue(tab.FilePath, out var savedPages))
+        {
+            foreach (int p in savedPages.Distinct().OrderBy(x => x))
+            {
+                if (p >= 1 && p <= tab.PageCount)
+                    _outlineEntries.Add(new OutlineEntry { Title = $"\u2605 Bookmark (Page {p})", PageNumber = p, Depth = 0, IsUserBookmark = true });
+            }
+        }
+        foreach (var entry in entries) _outlineEntries.Add(entry);
+    }
+
+    private void OutlineList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_activeTab != null && OutlineList.SelectedItem is OutlineEntry entry)
+        {
+            _activeTab.CurrentPage = Math.Clamp(entry.PageNumber, 1, _activeTab.PageCount);
+            RenderActivePage();
+            PageScroller.ScrollToTop();
+        }
+    }
+
+    private void AddUserBookmark_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        string path = _activeTab!.FilePath;
+        if (!_settings.UserBookmarks.TryGetValue(path, out var list))
+        {
+            list = new List<int>();
+            _settings.UserBookmarks[path] = list;
+        }
+        if (!list.Contains(_activeTab.CurrentPage))
+        {
+            list.Add(_activeTab.CurrentPage);
+            _settings.Save();
+            _ = LoadOutlineAsync(_activeTab);
+            SetStatus($"Bookmarked Page {_activeTab.CurrentPage}.");
+        }
+        else
+        {
+            SetStatus($"Page {_activeTab.CurrentPage} is already bookmarked.");
+        }
+    }
+
+    private void FillForm_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        var fields = PdfFormService.ReadFields(_activeTab!.FilePath);
+        if (fields.Count == 0)
+        {
+            System.Windows.MessageBox.Show(
+                "No interactive AcroForm fields were detected in this PDF.\n\nTip: You can still type anywhere on the page using 'Add Text' or 'Select & Edit'.",
+                "Interactive PDF Form Filler",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var dlg = new FormFillerDialog(fields) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        try
+        {
+            if (dlg.ShouldFlattenCopy)
+            {
+                var save = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "PDF Document (*.pdf)|*.pdf",
+                    FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_filled_readonly.pdf"
+                };
+                if (save.ShowDialog() != true) return;
+                PdfFormService.SaveFilledForm(_activeTab.FilePath, save.FileName, dlg.UpdatedFields, flattenReadOnly: true);
+                SetStatus($"Saved read-only flattened form \u2192 {Path.GetFileName(save.FileName)}");
+                OpenPdfFile(save.FileName);
+            }
+            else if (dlg.ShouldSaveInPlace)
+            {
+                if (_undoBackups.TryGetValue(_activeTab.FilePath, out var oldB)) SecurityService.SafeDeleteFile(oldB);
+                _undoBackups[_activeTab.FilePath] = SecurityService.CreateUndoBackup(_activeTab.FilePath);
+                PdfFormService.SaveFilledForm(_activeTab.FilePath, _activeTab.FilePath, dlg.UpdatedFields, flattenReadOnly: false);
+                _renderer.InvalidateFileCache(_activeTab.FilePath);
+                RenderActivePage();
+                SetStatus("Saved interactive form fields (Ctrl+Z to undo).");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"Could not save form:\n{ex.Message}", "Interactive PDF Form Filler", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void BatchProcess_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new BatchProcessDialog { Owner = this };
+        dlg.ShowDialog();
     }
 
 }

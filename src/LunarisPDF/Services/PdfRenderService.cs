@@ -208,4 +208,21 @@ public sealed class PdfRenderService
             }
         }
     }
+
+    public void PrewarmPageAsync(string filePath, int pageIndexZeroBased, int pageCount, double zoom, ReadingMode mode)
+    {
+        if (string.IsNullOrWhiteSpace(filePath) || pageIndexZeroBased < 0 || pageIndexZeroBased >= pageCount) return;
+        string fullPath = Path.GetFullPath(filePath);
+        int zoomBucket = (int)Math.Round(zoom * 100);
+        string cacheKey = $"{fullPath}|{pageIndexZeroBased}|{zoomBucket}|{(int)mode}";
+        lock (_cacheLock)
+        {
+            if (_pageCache.ContainsKey(cacheKey)) return;
+        }
+        _ = Task.Run(() =>
+        {
+            try { RenderPage(fullPath, pageIndexZeroBased, zoom, mode); }
+            catch { }
+        });
+    }
 }
