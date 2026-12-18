@@ -1,6 +1,6 @@
 #define MyAppName "Lunaris PDF"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.8.0"
+  #define MyAppVersion "1.9.0"
 #endif
 #define MyAppPublisher "Blue Moon Foundation"
 #define MyAppURL "https://github.com/BinoyThomas-dev/LunarisPDF"
@@ -29,6 +29,8 @@ ChangesAssociations=yes
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
 Name: "associatepdf"; Description: "Register Lunaris PDF for .pdf files"; GroupDescription: "File associations:"
+Name: "contextmenu"; Description: "Add 'Lunaris PDF Quick Actions' to Windows Explorer right-click menu"; GroupDescription: "File associations:"
+Name: "officeaddin"; Description: "Add 'Lunaris PDF' ribbon tab to Microsoft Word, Excel & PowerPoint"; GroupDescription: "Microsoft Office integration:"
 
 [Files]
 Source: "..\dist\LunarisPDF-Portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -46,6 +48,38 @@ Root: HKA; Subkey: "Software\LunarisPDF\Capabilities"; ValueType: string; ValueN
 Root: HKA; Subkey: "Software\LunarisPDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Free, 100% Offline PDF Reader, Converter & Studio"; Flags: uninsdeletekey; Tasks: associatepdf
 Root: HKA; Subkey: "Software\LunarisPDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "LunarisPDF.Document"; Flags: uninsdeletekey; Tasks: associatepdf
 Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "LunarisPDF"; ValueData: "Software\LunarisPDF\Capabilities"; Flags: uninsdeletevalue; Tasks: associatepdf
+
+; Windows Explorer Quick Actions cascading context menu for .pdf files
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF"; ValueType: string; ValueName: "MUIVerb"; ValueData: "Lunaris PDF Quick Actions"; Flags: uninsdeletekey; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF"; ValueType: string; ValueName: "Icon"; ValueData: """{app}\{#MyAppExeName}"",0"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF"; ValueType: string; ValueName: "SubCommands"; ValueData: ""; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\01_Open"; ValueType: string; ValueName: ""; ValueData: "Open with Lunaris PDF"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\01_Open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\02_Compress"; ValueType: string; ValueName: ""; ValueData: "Compress PDF (Lossless)"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\02_Compress\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --compress ""%1"""; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\03_Ocr"; ValueType: string; ValueName: ""; ValueData: "Make Searchable PDF (Offline OCR)"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\03_Ocr\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --ocr ""%1"""; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\04_Split"; ValueType: string; ValueName: ""; ValueData: "Split into Individual Pages"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\04_Split\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --split ""%1"""; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\05_Markdown"; ValueType: string; ValueName: ""; ValueData: "Export to Markdown (.md)"; Tasks: contextmenu
+Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\LunarisPDF\shell\05_Markdown\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --to-markdown ""%1"""; Tasks: contextmenu
+
+; Microsoft Word, Excel & PowerPoint COM Ribbon Add-in (Per-User HKCU, zero admin required)
+Root: HKCU; Subkey: "Software\Classes\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: ""; ValueData: "Lunaris PDF Office Ribbon Add-in"; Flags: uninsdeletekey; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Classes\LunarisPDF.OfficeAddin\CLSID"; ValueType: string; ValueName: ""; ValueData: "{{8A6E4D12-5F2B-4E91-9C3A-7D1F8B4E2091}"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{8A6E4D12-5F2B-4E91-9C3A-7D1F8B4E2091}"; ValueType: string; ValueName: ""; ValueData: "Lunaris PDF Office Ribbon Add-in"; Flags: uninsdeletekey; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{8A6E4D12-5F2B-4E91-9C3A-7D1F8B4E2091}\InprocServer32"; ValueType: string; ValueName: ""; ValueData: "{app}\LunarisPDF.OfficeAddin.comhost.dll"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{8A6E4D12-5F2B-4E91-9C3A-7D1F8B4E2091}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Classes\CLSID\{{8A6E4D12-5F2B-4E91-9C3A-7D1F8B4E2091}\ProgID"; ValueType: string; ValueName: ""; ValueData: "LunarisPDF.OfficeAddin"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Lunaris PDF"; Flags: uninsdeletekey; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "Description"; ValueData: "100% Offline PDF Creation, Compression & Privacy Scrubbing"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Word\Addins\LunarisPDF.OfficeAddin"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Excel\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Lunaris PDF"; Flags: uninsdeletekey; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Excel\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "Description"; ValueData: "100% Offline PDF Creation, Compression & Privacy Scrubbing"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\Excel\Addins\LunarisPDF.OfficeAddin"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\PowerPoint\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Lunaris PDF"; Flags: uninsdeletekey; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\PowerPoint\Addins\LunarisPDF.OfficeAddin"; ValueType: string; ValueName: "Description"; ValueData: "100% Offline PDF Creation, Compression & Privacy Scrubbing"; Tasks: officeaddin
+Root: HKCU; Subkey: "Software\Microsoft\Office\PowerPoint\Addins\LunarisPDF.OfficeAddin"; ValueType: dword; ValueName: "LoadBehavior"; ValueData: "3"; Tasks: officeaddin
 
 [Run]
 Filename: "ms-settings:defaultapps"; Description: "Allow Lunaris PDF to be your default PDF application? (Opens Windows Default Apps)"; Flags: shellexec nowait postinstall skipifsilent

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableComHosting>true</EnableComHosting>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Version>1.9.0</Version>
+    <AssemblyVersion>1.9.0.0</AssemblyVersion>
+    <FileVersion>1.9.0.0</FileVersion>
+    <Product>Lunaris PDF Office Ribbon Add-in</Product>
+    <Company>Blue Moon Foundation</Company>
+    <Authors>Binoy Thomas</Authors>
+    <Copyright>Copyright © 2026 Blue Moon Foundation</Copyright>
+    <Description>100% offline Microsoft Word, Excel, and PowerPoint ribbon integration for Lunaris PDF.</Description>
+  </PropertyGroup>
+
+</Project>

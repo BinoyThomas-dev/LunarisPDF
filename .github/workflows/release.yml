@@ -25,11 +25,17 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = if ("${{ github.ref }}" -like "refs/tags/v*") { "${{ github.ref_name }}".TrimStart('v') } else { "1.8.0" }
+          $v = if ("${{ github.ref }}" -like "refs/tags/v*") { "${{ github.ref_name }}".TrimStart('v') } else { "1.9.0" }
           "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Publish Portable x64
         run: dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.ver.outputs.version }} -p:AssemblyVersion=${{ steps.ver.outputs.version }}.0 -p:FileVersion=${{ steps.ver.outputs.version }}.0 -o dist/LunarisPDF-Portable
+
+      - name: Publish MS Office Ribbon Add-in (x64 COM Host)
+        shell: pwsh
+        run: |
+          dotnet publish src/LunarisPDF.OfficeAddin/LunarisPDF.OfficeAddin.csproj -c Release -r win-x64 --self-contained false -p:Version=${{ steps.ver.outputs.version }} -p:AssemblyVersion=${{ steps.ver.outputs.version }}.0 -p:FileVersion=${{ steps.ver.outputs.version }}.0 -o dist/OfficeAddin-Stage
+          Copy-Item dist/OfficeAddin-Stage/LunarisPDF.OfficeAddin.* dist/LunarisPDF-Portable/ -Force
 
       - name: Build Microsoft Store MSIX Package (Free Microsoft Signing on Upload)
         shell: pwsh

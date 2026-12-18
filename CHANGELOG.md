@@ -2,6 +2,16 @@
 
 All notable changes to **Lunaris PDF** (Blue Moon Foundation / Binoy Thomas) are documented here.
 
+## [1.9.0] — 2026-12-18 (Power-User Edition)
+
+### Added
+- **True Searchable OCR Text Layer (Offline)**: Embeds word-aligned invisible text directly over scanned PDF pages using Windows OCR (`OcrOptionsDialog` + `PdfOcrService`) so original scan visuals remain 100% intact while unlocking `Ctrl+F` search and drag-copy, with language pack selection and optional `.txt` sidecar.
+- **Visual Drag-and-Drop Page Organizer & Explorer Drag-Out**: Upgraded `OrganizePagesDialog` into a live async thumbnail grid with multi-select rotate/duplicate/delete, drag-and-drop page reordering, and `Ctrl+Drag` directly onto Windows Explorer or Desktop to extract selected pages as a new PDF.
+- **Whiteout, Dated Rubber Stamps & Local Image Insertion**: Extended Draw & Markup Studio with opaque Whiteout boxes for cleaning scan borders, tilted double-bordered vector stamps (`APPROVED`, `CONFIDENTIAL`, `DRAFT`, `PAID`, `REVIEWED`, `VOID` or custom text with optional date), and local PNG/JPG image placement.
+- **Annotation Summary Export & ISO 32000 Roman Page Labels**: Export all highlights, sticky notes, and comments to structured Markdown (`.md`) or CSV (`.csv`) via `PdfAnnotationExportService`, and assign Roman/Arabic/prefix section page labels (`i, ii, iii` -> `1, 2, 3`) via `HeaderBatesCropDialog`.
+- **Microsoft Office Ribbon Add-in (`LunarisPDF.OfficeAddin`)**: Native `.NET 8` COM Ribbon Add-in for Microsoft Word, Excel, and PowerPoint adding a `Lunaris PDF` tab (*Create PDF & Open*, *Create & Compress*, *Create & Privacy Scrub*, *Open Lunaris PDF*) with zero-admin per-user registration via Inno Setup or **Preferences -> Connect to MS Office**.
+- **Windows Explorer Right-Click Quick Actions & Headless CLI**: Added `CliCommandService` (`--compress`, `--ocr`, `--split`, `--merge`, `--to-markdown`, `--export-annotations`, `--silent`) and a cascading `Lunaris PDF Quick Actions` Windows Explorer context submenu in both `install_context_menu.bat` and `installer/LunarisPDF.iss`.
+
 ## [1.8.0] — 2026-12-18 (Phase 2 Pro Toolkit)
 ### Added
 - **Draw & Markup Studio (`PdfMarkupService` / `MarkupStudioDialog`):** Draw crisp vector freehand pen ink, arrows, rectangles, highlights, underlines, and strikethroughs directly over rendered PDF pages with custom colors, stroke widths, stroke undo, and in-place `Ctrl+Z` backup support.

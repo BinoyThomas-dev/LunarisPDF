@@ -9,7 +9,9 @@ namespace LunarisPDF.Dialogs;
 public partial class HeaderBatesCropDialog : Window
 {
     public bool IsCropMode { get; private set; }
+    public bool IsPageLabelsMode { get; private set; }
     public HeaderFooterBatesOptions? HeaderOptions { get; private set; }
+    public List<PageLabelSection>? PageLabelSections { get; private set; }
     public double CropTopPt { get; private set; }
     public double CropBottomPt { get; private set; }
     public double CropLeftPt { get; private set; }
@@ -47,6 +49,7 @@ public partial class HeaderBatesCropDialog : Window
             PageRangeExpression = HfRangeBox.Text.Trim()
         };
         IsCropMode = false;
+        IsPageLabelsMode = false;
         DialogResult = true;
     }
 
@@ -62,6 +65,31 @@ public partial class HeaderBatesCropDialog : Window
         CropRightPt = Math.Max(0, r);
         CropRange = CropRangeBox.Text.Trim();
         IsCropMode = true;
+        IsPageLabelsMode = false;
+        DialogResult = true;
+    }
+
+    private void ApplyPageLabels_Click(object sender, RoutedEventArgs e)
+    {
+        string s1Style = (Sec1StyleCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "r";
+        if (!int.TryParse(Sec1StartBox.Text.Trim(), out int s1Start) || s1Start < 1) s1Start = 1;
+
+        var list = new List<PageLabelSection>
+        {
+            new PageLabelSection(1, s1Style, Sec1PrefixBox.Text ?? string.Empty, s1Start)
+        };
+
+        if (EnableSec2Check.IsChecked == true)
+        {
+            if (!int.TryParse(Sec2PageBox.Text.Trim(), out int s2Page) || s2Page < 2) s2Page = 2;
+            string s2Style = (Sec2StyleCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "D";
+            if (!int.TryParse(Sec2StartBox.Text.Trim(), out int s2Start) || s2Start < 1) s2Start = 1;
+            list.Add(new PageLabelSection(s2Page, s2Style, Sec2PrefixBox.Text ?? string.Empty, s2Start));
+        }
+
+        PageLabelSections = list;
+        IsCropMode = false;
+        IsPageLabelsMode = true;
         DialogResult = true;
     }
 

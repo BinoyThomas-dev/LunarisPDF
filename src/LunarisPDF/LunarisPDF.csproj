@@ -10,9 +10,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>LunarisPDF</AssemblyName>
     <RootNamespace>LunarisPDF</RootNamespace>
-    <Version>1.8.0</Version>
-    <AssemblyVersion>1.8.0.0</AssemblyVersion>
-    <FileVersion>1.8.0.0</FileVersion>
+    <Version>1.9.0</Version>
+    <AssemblyVersion>1.9.0.0</AssemblyVersion>
+    <FileVersion>1.9.0.0</FileVersion>
     <Product>Lunaris PDF</Product>
     <Company>Blue Moon Foundation</Company>
     <Authors>Binoy Thomas</Authors>

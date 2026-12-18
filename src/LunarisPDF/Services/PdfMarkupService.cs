@@ -11,7 +11,10 @@ public enum MarkupToolKind
     Rectangle,
     Highlight,
     Underline,
-    Strikethrough
+    Strikethrough,
+    Whiteout,
+    Stamp,
+    ImageInsert
 }
 
 public sealed class MarkupStrokeItem
@@ -22,13 +25,16 @@ public sealed class MarkupStrokeItem
     public byte G { get; init; } = 99;
     public byte B { get; init; } = 235;
     public double StrokeWidthPt { get; init; } = 2.5;
+    public string? StampText { get; init; }
+    public bool IncludeDate { get; init; }
+    public string? ImagePath { get; init; }
     /// <summary>Normalized [0..1] page coordinates (origin top-left).</summary>
     public List<(double X, double Y)> Points { get; init; } = new();
 }
 
 /// <summary>
-/// Commits vector freehand ink, arrows, rectangles, highlights, underlines, and strikethroughs
-/// directly onto a PDF page using PdfSharpCore with atomic file replacement.
+/// Commits vector freehand ink, arrows, rectangles, highlights, underlines, strikethroughs,
+/// opaque whiteout boxes, custom rubber stamps, and local images directly onto a PDF page.
 /// </summary>
 public static class PdfMarkupService
 {
@@ -83,6 +89,71 @@ public static class PdfMarkupService
                             var pen = new XPen(color, width) { LineJoin = XLineJoin.Round };
                             gfx.DrawRectangle(pen, x, y, w, h);
                         }
+                        break;
+                    }
+
+                    case MarkupToolKind.Whiteout:
+                    {
+                        var p0 = item.Points[0];
+                        var p1 = item.Points[^1];
+                        double x = Math.Min(p0.X, p1.X) * pw;
+                        double y = Math.Min(p0.Y, p1.Y) * ph;
+                        double w = Math.Abs(p1.X - p0.X) * pw;
+                        double h = Math.Abs(p1.Y - p0.Y) * ph;
+                        if (w > 1 && h > 1)
+                            gfx.DrawRectangle(XBrushes.White, x, y, w, h);
+                        break;
+                    }
+
+                    case MarkupToolKind.Stamp:
+                    {
+                        var p0 = item.Points[0];
+                        var p1 = item.Points[^1];
+                        double x = Math.Min(p0.X, p1.X) * pw;
+                        double y = Math.Min(p0.Y, p1.Y) * ph;
+                        double w = Math.Max(90, Math.Abs(p1.X - p0.X) * pw);
+                        double h = Math.Max(34, Math.Abs(p1.Y - p0.Y) * ph);
+                        string label = string.IsNullOrWhiteSpace(item.StampText) ? "APPROVED" : item.StampText.Trim().ToUpperInvariant();
+
+                        var state = gfx.Save();
+                        gfx.RotateAtTransform(-10, new XPoint(x + w / 2.0, y + h / 2.0));
+
+                        var stampBg = XColor.FromArgb(24, item.R, item.G, item.B);
+                        var outerPen = new XPen(color, 2.2) { LineJoin = XLineJoin.Round };
+                        var innerPen = new XPen(color, 0.9) { LineJoin = XLineJoin.Round };
+
+                        gfx.DrawRoundedRectangle(outerPen, new XSolidBrush(stampBg), x, y, w, h, 6, 6);
+                        gfx.DrawRoundedRectangle(innerPen, x + 3, y + 3, Math.Max(4, w - 6), Math.Max(4, h - 6), 4, 4);
+
+                        double fontSize = Math.Clamp(h * (item.IncludeDate ? 0.34 : 0.44), 9.0, 26.0);
+                        var mainFont = new XFont("Arial", fontSize, XFontStyle.Bold);
+                        if (item.IncludeDate)
+                        {
+                            var dateFont = new XFont("Arial", Math.Clamp(fontSize * 0.58, 7.0, 12.0), XFontStyle.Regular);
+                            gfx.DrawString(label, mainFont, new XSolidBrush(color), new XRect(x, y + 3, w, h * 0.58), XStringFormats.Center);
+                            gfx.DrawString(DateTime.Now.ToString("yyyy-MM-dd"), dateFont, new XSolidBrush(color), new XRect(x, y + h * 0.56, w, h * 0.36), XStringFormats.Center);
+                        }
+                        else
+                        {
+                            gfx.DrawString(label, mainFont, new XSolidBrush(color), new XRect(x, y, w, h), XStringFormats.Center);
+                        }
+
+                        gfx.Restore(state);
+                        break;
+                    }
+
+                    case MarkupToolKind.ImageInsert:
+                    {
+                        if (string.IsNullOrWhiteSpace(item.ImagePath) || !File.Exists(item.ImagePath))
+                            break;
+                        var p0 = item.Points[0];
+                        var p1 = item.Points[^1];
+                        double x = Math.Min(p0.X, p1.X) * pw;
+                        double y = Math.Min(p0.Y, p1.Y) * ph;
+                        double w = Math.Max(24, Math.Abs(p1.X - p0.X) * pw);
+                        double h = Math.Max(24, Math.Abs(p1.Y - p0.Y) * ph);
+                        using var xImg = XImage.FromFile(item.ImagePath);
+                        gfx.DrawImage(xImg, x, y, w, h);
                         break;
                     }
 

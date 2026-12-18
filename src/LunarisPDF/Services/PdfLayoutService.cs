@@ -26,8 +26,15 @@ public sealed class HeaderFooterBatesOptions
     public string PageRangeExpression { get; init; } = string.Empty;
 }
 
+public sealed record PageLabelSection(
+    int StartPageOneBased,
+    string StyleCode,
+    string Prefix,
+    int StartNumber);
+
 /// <summary>
-/// Applies dynamic Headers, Footers, Bates Numbering, and non-destructive CropBox margin trims offline.
+/// Applies dynamic Headers, Footers, Bates Numbering, non-destructive CropBox margin trims,
+/// and standard PDF /PageLabels (Roman front matter, Arabic body, or custom section prefixes) offline.
 /// </summary>
 public static class PdfLayoutService
 {
@@ -163,5 +170,61 @@ public static class PdfLayoutService
             SecurityService.SafeDeleteFile(tmp);
         }
         return pages.Count;
+    }
+
+    /// <summary>
+    /// Writes a standard ISO 32000 /PageLabels number tree to the PDF catalog so viewers display
+    /// Roman numerals (i, ii, iii / I, II, III), Arabic numerals (1, 2, 3), or section prefixes (App-1).
+    /// </summary>
+    public static int ApplyPageLabels(
+        string inputPdfPath,
+        string outputPdfPath,
+        IReadOnlyList<PageLabelSection> sections)
+    {
+        if (sections == null || sections.Count == 0)
+            throw new InvalidOperationException("Define at least one page label section.");
+
+        using var doc = PdfReader.Open(inputPdfPath, PdfDocumentOpenMode.Modify);
+        int total = doc.PageCount;
+
+        var ordered = sections
+            .Where(s => s.StartPageOneBased >= 1 && s.StartPageOneBased <= total)
+            .GroupBy(s => s.StartPageOneBased)
+            .Select(g => g.Last())
+            .OrderBy(s => s.StartPageOneBased)
+            .ToList();
+
+        if (ordered.Count == 0)
+            throw new InvalidOperationException($"Start page must be between 1 and {total}.");
+
+        var nums = new PdfArray(doc);
+        foreach (var sec in ordered)
+        {
+            nums.Elements.Add(new PdfInteger(sec.StartPageOneBased - 1));
+            var labelDict = new PdfDictionary(doc);
+            if (!string.IsNullOrWhiteSpace(sec.StyleCode) && sec.StyleCode != "None")
+                labelDict.Elements["/S"] = new PdfName("/" + sec.StyleCode);
+            if (!string.IsNullOrEmpty(sec.Prefix))
+                labelDict.Elements["/P"] = new PdfString(sec.Prefix);
+            if (sec.StartNumber > 1)
+                labelDict.Elements["/St"] = new PdfInteger(sec.StartNumber);
+            nums.Elements.Add(labelDict);
+        }
+
+        var pageLabelsDict = new PdfDictionary(doc);
+        pageLabelsDict.Elements["/Nums"] = nums;
+        doc.Internals.Catalog.Elements["/PageLabels"] = pageLabelsDict;
+
+        string tmp = SecurityService.CreatePrivateTempPdfPath();
+        try
+        {
+            doc.Save(tmp);
+            SecurityService.AtomicReplaceFile(tmp, outputPdfPath);
+        }
+        finally
+        {
+            SecurityService.SafeDeleteFile(tmp);
+        }
+        return ordered.Count;
     }
 }

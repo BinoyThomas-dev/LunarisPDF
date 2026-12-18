@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -18,6 +19,7 @@ public partial class MarkupStudioDialog : Window
     private List<(double X, double Y)>? _activeNormalizedPoints;
     private Polyline? _activePolyline;
     private Shape? _activePreviewShape;
+    private string? _selectedImagePath;
 
     public IReadOnlyList<MarkupStrokeItem> Strokes => _strokes;
     public bool SaveInPlace { get; private set; }
@@ -27,7 +29,7 @@ public partial class MarkupStudioDialog : Window
     {
         InitializeComponent();
         Loaded += (_, _) => WindowsThemeHelper.ApplyWindowTheme(this, App.IsDarkTheme);
-        TitleLabel.Text = $"Draw & Markup Studio \u2014 Page {pageNumber}";
+        TitleLabel.Text = $"Draw, Whiteout, Stamp & Image Studio \u2014 Page {pageNumber}";
         PageBackgroundImage.Source = pageImage;
         PageBackgroundImage.SizeChanged += (_, _) =>
         {
@@ -40,6 +42,26 @@ public partial class MarkupStudioDialog : Window
     {
         string tag = (ToolCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "FreehandPen";
         return Enum.TryParse<MarkupToolKind>(tag, out var t) ? t : MarkupToolKind.FreehandPen;
+    }
+
+    private void ToolCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (StampOptionsPanel == null || ImageOptionsPanel == null) return;
+        var tool = GetSelectedTool();
+        StampOptionsPanel.Visibility = tool == MarkupToolKind.Stamp ? Visibility.Visible : Visibility.Collapsed;
+        ImageOptionsPanel.Visibility = tool == MarkupToolKind.ImageInsert ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void PickImage_Click(object sender, RoutedEventArgs e)
+    {
+        var pick = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Choose Image to Insert on Page",
+            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp"
+        };
+        if (pick.ShowDialog() != true) return;
+        _selectedImagePath = pick.FileName;
+        PickedImageLabel.Text = Path.GetFileName(pick.FileName);
     }
 
     private (byte R, byte G, byte B) GetSelectedRgb()
@@ -57,11 +79,19 @@ public partial class MarkupStudioDialog : Window
     private void Canvas_MouseDown(object sender, MouseButtonEventArgs e)
     {
         if (DrawOverlayCanvas.ActualWidth < 10 || DrawOverlayCanvas.ActualHeight < 10) return;
+
+        var tool = GetSelectedTool();
+        if (tool == MarkupToolKind.ImageInsert && (string.IsNullOrWhiteSpace(_selectedImagePath) || !File.Exists(_selectedImagePath)))
+        {
+            PickImage_Click(sender, e);
+            if (string.IsNullOrWhiteSpace(_selectedImagePath) || !File.Exists(_selectedImagePath))
+                return;
+        }
+
         _isDrawing = true;
         _startPt = e.GetPosition(DrawOverlayCanvas);
         DrawOverlayCanvas.CaptureMouse();
 
-        var tool = GetSelectedTool();
         var (r, g, b) = GetSelectedRgb();
         double w = WidthSlider.Value;
         var brush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(tool == MarkupToolKind.Highlight ? (byte)95 : (byte)255, r, g, b));
@@ -85,13 +115,26 @@ public partial class MarkupStudioDialog : Window
             _activePolyline.Points.Add(_startPt);
             DrawOverlayCanvas.Children.Add(_activePolyline);
         }
-        else if (tool is MarkupToolKind.Rectangle or MarkupToolKind.Highlight)
+        else if (tool is MarkupToolKind.Rectangle or MarkupToolKind.Highlight or MarkupToolKind.Whiteout or MarkupToolKind.Stamp or MarkupToolKind.ImageInsert)
         {
             var rect = new System.Windows.Shapes.Rectangle
             {
-                Stroke = tool == MarkupToolKind.Rectangle ? brush : null,
-                StrokeThickness = tool == MarkupToolKind.Rectangle ? w : 0,
-                Fill = tool == MarkupToolKind.Highlight ? brush : System.Windows.Media.Brushes.Transparent,
+                Stroke = tool switch
+                {
+                    MarkupToolKind.Highlight => null,
+                    MarkupToolKind.Whiteout => System.Windows.Media.Brushes.LightGray,
+                    MarkupToolKind.ImageInsert => brush,
+                    _ => brush
+                },
+                StrokeThickness = tool == MarkupToolKind.Highlight ? 0 : (tool == MarkupToolKind.Whiteout ? 1 : w),
+                StrokeDashArray = tool is MarkupToolKind.Whiteout or MarkupToolKind.ImageInsert ? new DoubleCollection { 4, 2 } : null,
+                Fill = tool switch
+                {
+                    MarkupToolKind.Highlight => brush,
+                    MarkupToolKind.Whiteout => System.Windows.Media.Brushes.White,
+                    MarkupToolKind.Stamp => new SolidColorBrush(System.Windows.Media.Color.FromArgb(30, r, g, b)),
+                    _ => System.Windows.Media.Brushes.Transparent
+                },
                 Width = 1,
                 Height = 1
             };
@@ -170,6 +213,9 @@ public partial class MarkupStudioDialog : Window
 
         if (_activeNormalizedPoints.Count >= 2)
         {
+            string stampText = string.IsNullOrWhiteSpace(StampTextCombo.Text) ? "APPROVED" : StampTextCombo.Text.Trim();
+            bool includeDate = StampDateCheck.IsChecked == true;
+
             _strokes.Add(new MarkupStrokeItem
             {
                 Tool = tool,
@@ -178,9 +224,71 @@ public partial class MarkupStudioDialog : Window
                 G = g,
                 B = b,
                 StrokeWidthPt = WidthSlider.Value,
+                StampText = tool == MarkupToolKind.Stamp ? stampText : null,
+                IncludeDate = tool == MarkupToolKind.Stamp && includeDate,
+                ImagePath = tool == MarkupToolKind.ImageInsert ? _selectedImagePath : null,
                 Points = _activeNormalizedPoints
             });
+
             UIElement? visual = _activePolyline ?? (UIElement?)_activePreviewShape;
+
+            if (tool == MarkupToolKind.Stamp && _activePreviewShape is System.Windows.Shapes.Rectangle stampRect)
+            {
+                double x = Canvas.GetLeft(stampRect);
+                double y = Canvas.GetTop(stampRect);
+                double rw = Math.Max(90, stampRect.Width);
+                double rh = Math.Max(34, stampRect.Height);
+                DrawOverlayCanvas.Children.Remove(stampRect);
+
+                var brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(r, g, b));
+                var border = new Border
+                {
+                    Width = rw,
+                    Height = rh,
+                    BorderBrush = brush,
+                    BorderThickness = new Thickness(2),
+                    CornerRadius = new CornerRadius(5),
+                    Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(26, r, g, b)),
+                    RenderTransformOrigin = new System.Windows.Point(0.5, 0.5),
+                    RenderTransform = new RotateTransform(-10),
+                    Child = new TextBlock
+                    {
+                        Text = includeDate ? $"{stampText.ToUpperInvariant()}\n{DateTime.Now:yyyy-MM-dd}" : stampText.ToUpperInvariant(),
+                        Foreground = brush,
+                        FontWeight = FontWeights.Bold,
+                        FontSize = Math.Clamp(rh * 0.28, 9, 18),
+                        TextAlignment = TextAlignment.Center,
+                        HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                };
+                Canvas.SetLeft(border, x);
+                Canvas.SetTop(border, y);
+                DrawOverlayCanvas.Children.Add(border);
+                visual = border;
+            }
+            else if (tool == MarkupToolKind.ImageInsert && _activePreviewShape is System.Windows.Shapes.Rectangle imgRect && !string.IsNullOrWhiteSpace(_selectedImagePath))
+            {
+                double x = Canvas.GetLeft(imgRect);
+                double y = Canvas.GetTop(imgRect);
+                double rw = Math.Max(24, imgRect.Width);
+                double rh = Math.Max(24, imgRect.Height);
+                DrawOverlayCanvas.Children.Remove(imgRect);
+
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(_selectedImagePath, UriKind.Absolute);
+                bmp.EndInit();
+                bmp.Freeze();
+
+                var imgEl = new System.Windows.Controls.Image { Source = bmp, Width = rw, Height = rh, Stretch = Stretch.Fill };
+                Canvas.SetLeft(imgEl, x);
+                Canvas.SetTop(imgEl, y);
+                DrawOverlayCanvas.Children.Add(imgEl);
+                visual = imgEl;
+            }
+
             if (visual != null) _renderedVisuals.Add(visual);
         }
         else
@@ -192,7 +300,7 @@ public partial class MarkupStudioDialog : Window
         _activePolyline = null;
         _activePreviewShape = null;
         _activeNormalizedPoints = null;
-        StrokeCountText.Text = $"{_strokes.Count} stroke(s)";
+        StrokeCountText.Text = $"{_strokes.Count} item(s)";
     }
 
     private void UndoStroke_Click(object sender, RoutedEventArgs e)
@@ -205,7 +313,7 @@ public partial class MarkupStudioDialog : Window
             _renderedVisuals.RemoveAt(_renderedVisuals.Count - 1);
             DrawOverlayCanvas.Children.Remove(last);
         }
-        StrokeCountText.Text = $"{_strokes.Count} stroke(s)";
+        StrokeCountText.Text = $"{_strokes.Count} item(s)";
     }
 
     private void ClearAll_Click(object sender, RoutedEventArgs e)
@@ -213,14 +321,14 @@ public partial class MarkupStudioDialog : Window
         _strokes.Clear();
         _renderedVisuals.Clear();
         DrawOverlayCanvas.Children.Clear();
-        StrokeCountText.Text = "0 strokes";
+        StrokeCountText.Text = "0 items";
     }
 
     private void ApplyInPlace_Click(object sender, RoutedEventArgs e)
     {
         if (_strokes.Count == 0)
         {
-            System.Windows.MessageBox.Show("Draw at least one stroke on the page first.", "Markup Studio", MessageBoxButton.OK, MessageBoxImage.Information);
+            System.Windows.MessageBox.Show("Draw or place at least one item on the page first.", "Markup Studio", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         SaveInPlace = true;
@@ -231,7 +339,7 @@ public partial class MarkupStudioDialog : Window
     {
         if (_strokes.Count == 0)
         {
-            System.Windows.MessageBox.Show("Draw at least one stroke on the page first.", "Markup Studio", MessageBoxButton.OK, MessageBoxImage.Information);
+            System.Windows.MessageBox.Show("Draw or place at least one item on the page first.", "Markup Studio", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         SaveAsCopy = true;

@@ -884,20 +884,78 @@ public partial class MainWindow : Window
     private async void OcrScan_Click(object sender, RoutedEventArgs e)
     {
         if (!RequireActiveDocument()) return;
-        using var folderDlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Select folder for OCR Editable PDF & .txt output" };
-        if (folderDlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+        var dlg = new OcrOptionsDialog { Owner = this };
+        if (dlg.ShowDialog() != true) return;
 
-        string stem = Path.GetFileNameWithoutExtension(_activeTab!.FilePath);
-        string outPdf = Path.Combine(folderDlg.SelectedPath, $"{stem}_editable_ocr.pdf");
-        string outTxt = Path.Combine(folderDlg.SelectedPath, $"{stem}_ocr.txt");
+        string srcPath = _activeTab!.FilePath;
+        string stem = Path.GetFileNameWithoutExtension(srcPath);
+        string outPdf;
+        string? outTxt = null;
+
+        if (dlg.ApplyInPlace)
+        {
+            outPdf = srcPath;
+            if (dlg.ExportTxtSidecar)
+                outTxt = Path.Combine(Path.GetDirectoryName(srcPath) ?? Environment.CurrentDirectory, $"{stem}_ocr.txt");
+        }
+        else
+        {
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Save OCR PDF As",
+                Filter = "PDF Document (*.pdf)|*.pdf",
+                FileName = dlg.UseSearchableLayer ? $"{stem}_searchable.pdf" : $"{stem}_editable_ocr.pdf"
+            };
+            if (save.ShowDialog() != true) return;
+            outPdf = save.FileName;
+            if (dlg.ExportTxtSidecar)
+                outTxt = Path.ChangeExtension(outPdf, ".txt");
+        }
 
         try
         {
-            SetStatus("Running offline Windows OCR on scanned PDF...");
-            var (_, pages) = await _ocr.RunOfflineOcrToEditablePdfAsync(_activeTab.FilePath, outPdf, outTxt);
-            OpenPdfFile(outPdf);
-            SetStatus($"OCR completed ({pages} page(s)) \u2192 saved editable PDF & .txt");
-            System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\n\u2022 {outPdf}\n\u2022 {outTxt}", "OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (dlg.ApplyInPlace)
+            {
+                if (_undoBackups.TryGetValue(srcPath, out var oldB)) SecurityService.SafeDeleteFile(oldB);
+                _undoBackups[srcPath] = SecurityService.CreateUndoBackup(srcPath);
+            }
+
+            var progress = new Progress<(int Current, int Total)>(p =>
+                SetStatus($"Running offline Windows OCR: page {p.Current} of {p.Total}..."));
+
+            if (dlg.UseSearchableLayer)
+            {
+                var (_, pages, words) = await _ocr.RunSearchablePdfOcrAsync(srcPath, outPdf, outTxt, dlg.SelectedLanguageTag, progress);
+                if (dlg.ApplyInPlace)
+                {
+                    _renderer.InvalidateFileCache(srcPath);
+                    RenderActivePage();
+                    SetStatus($"Searchable OCR layer embedded ({pages} pages, {words} words; Ctrl+Z to undo).");
+                }
+                else
+                {
+                    OpenPdfFile(outPdf);
+                    SetStatus($"Searchable PDF ready ({pages} pages, {words} words) \u2192 {Path.GetFileName(outPdf)}");
+                }
+                string txtLine = outTxt != null ? $"\n\u2022 {outTxt}" : "";
+                System.Windows.MessageBox.Show($"Searchable OCR complete ({pages} page(s), {words} words indexed)!\n\u2022 {outPdf}{txtLine}", "Offline OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                var (_, pages) = await _ocr.RunOfflineOcrToEditablePdfAsync(srcPath, outPdf, outTxt ?? string.Empty, dlg.SelectedLanguageTag, progress);
+                if (dlg.ApplyInPlace)
+                {
+                    _renderer.InvalidateFileCache(srcPath);
+                    RenderActivePage();
+                }
+                else
+                {
+                    OpenPdfFile(outPdf);
+                }
+                SetStatus($"Plain editable OCR completed ({pages} page(s)).");
+                string txtLine = outTxt != null ? $"\n\u2022 {outTxt}" : "";
+                System.Windows.MessageBox.Show($"Offline OCR complete for {pages} page(s)!\n\u2022 {outPdf}{txtLine}", "Offline OCR Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
         }
         catch (Exception ex) { SetStatus("OCR failed."); System.Windows.MessageBox.Show(ex.Message, "Offline OCR", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
@@ -1583,7 +1641,7 @@ public partial class MainWindow : Window
 
         try
         {
-            string suffix = dlg.IsCropMode ? "_cropped.pdf" : "_formatted.pdf";
+            string suffix = dlg.IsCropMode ? "_cropped.pdf" : (dlg.IsPageLabelsMode ? "_labeled.pdf" : "_formatted.pdf");
             var save = new Microsoft.Win32.SaveFileDialog
             {
                 Filter = "PDF Document (*.pdf)|*.pdf",
@@ -1591,14 +1649,25 @@ public partial class MainWindow : Window
             };
             if (save.ShowDialog() != true) return;
 
-            int affected = dlg.IsCropMode
-                ? PdfLayoutService.CropMargins(_activeTab.FilePath, save.FileName, dlg.CropTopPt, dlg.CropBottomPt, dlg.CropLeftPt, dlg.CropRightPt, dlg.CropRange)
-                : PdfLayoutService.ApplyHeadersFootersAndBates(_activeTab.FilePath, save.FileName, dlg.HeaderOptions!);
-
-            OpenPdfFile(save.FileName);
-            SetStatus(dlg.IsCropMode
-                ? $"Cropped margins on {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}"
-                : $"Applied headers/Bates to {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}");
+            int affected;
+            if (dlg.IsCropMode)
+            {
+                affected = PdfLayoutService.CropMargins(_activeTab.FilePath, save.FileName, dlg.CropTopPt, dlg.CropBottomPt, dlg.CropLeftPt, dlg.CropRightPt, dlg.CropRange);
+                OpenPdfFile(save.FileName);
+                SetStatus($"Cropped margins on {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}");
+            }
+            else if (dlg.IsPageLabelsMode)
+            {
+                affected = PdfLayoutService.ApplyPageLabels(_activeTab.FilePath, save.FileName, dlg.PageLabelSections!);
+                OpenPdfFile(save.FileName);
+                SetStatus($"Applied {affected} page label section(s) \u2192 {Path.GetFileName(save.FileName)}");
+            }
+            else
+            {
+                affected = PdfLayoutService.ApplyHeadersFootersAndBates(_activeTab.FilePath, save.FileName, dlg.HeaderOptions!);
+                OpenPdfFile(save.FileName);
+                SetStatus($"Applied headers/Bates to {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}");
+            }
         }
         catch (Exception ex)
         {
@@ -1700,6 +1769,35 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             System.Windows.MessageBox.Show(ex.Message, "Booklet & N-Up Layout", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+
+    private void ExportAnnotations_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        string stem = Path.GetFileNameWithoutExtension(_activeTab!.FilePath);
+        var save = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export Annotation Summary",
+            Filter = "Markdown Summary (*.md)|*.md|CSV Spreadsheet (*.csv)|*.csv",
+            FileName = $"{stem}_annotations.md"
+        };
+        if (save.ShowDialog() != true) return;
+
+        try
+        {
+            bool isCsv = Path.GetExtension(save.FileName).Equals(".csv", StringComparison.OrdinalIgnoreCase);
+            int count = isCsv
+                ? PdfAnnotationExportService.ExportToCsv(_activeTab.FilePath, save.FileName)
+                : PdfAnnotationExportService.ExportToMarkdown(_activeTab.FilePath, save.FileName);
+
+            SetStatus($"Exported {count} annotation(s) \u2192 {Path.GetFileName(save.FileName)}");
+            System.Windows.MessageBox.Show($"Exported {count} annotation(s) to:\n{save.FileName}", "Annotation Summary Exported", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"Could not export annotations:\n{ex.Message}", "Export Annotations", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

@@ -1,12 +1,12 @@
 <Window x:Class="LunarisPDF.Dialogs.HeaderBatesCropDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Headers, Footers, Bates &amp; Crop — Lunaris PDF" Width="640" SizeToContent="Height" MaxHeight="700"
+        Title="Headers, Footers, Bates, Page Labels &amp; Crop — Lunaris PDF" Width="660" SizeToContent="Height" MaxHeight="720"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
         Background="{DynamicResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="20">
-            <TextBlock Text="Headers, Footers, Bates Numbering &amp; Page Crop" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Headers, Footers, Bates, Page Labels &amp; Crop" FontSize="19" FontWeight="SemiBold"/>
             <TextBlock Text="Format legal, academic, or office PDFs offline. Tokens: {page}, {total}, {date}, {file}." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,12"/>
 
             <TabControl x:Name="LayoutTabs" Background="Transparent" BorderBrush="{DynamicResource BorderSubtleBrush}">
@@ -87,6 +87,70 @@
                         <TextBlock Text="Page Range (blank = all pages)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
                         <TextBox x:Name="CropRangeBox" Padding="7,5" Margin="0,2,0,14"/>
                         <Button Content="Apply Margin Crop..." Style="{StaticResource PrimaryButton}" Padding="16,8" HorizontalAlignment="Right" Click="ApplyCrop_Click"/>
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Page Labels (Roman / Section)">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Assign logical PDF page labels (ISO 32000 /PageLabels) such as Roman front matter (i, ii, iii) followed by Arabic body pages (1, 2, 3) or appendix prefixes." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Section 1 (Front Matter — starts at Page 1)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Numbering Style" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <ComboBox x:Name="Sec1StyleCombo" SelectedIndex="0">
+                                            <ComboBoxItem Content="Lowercase Roman (i, ii, iii)" Tag="r"/>
+                                            <ComboBoxItem Content="Uppercase Roman (I, II, III)" Tag="R"/>
+                                            <ComboBoxItem Content="Arabic Decimal (1, 2, 3)" Tag="D"/>
+                                            <ComboBoxItem Content="Uppercase Letters (A, B, C)" Tag="A"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0,3,0">
+                                        <TextBlock Text="Optional Prefix" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="Sec1PrefixBox" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                        <TextBlock Text="Start At" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="Sec1StartBox" Text="1" Padding="6,4"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <CheckBox x:Name="EnableSec2Check" Content="Enable Section 2 (Main Body / Appendix)" IsChecked="True" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Starts Page #" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="Sec2PageBox" Text="5" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0,3,0">
+                                        <TextBlock Text="Numbering Style" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <ComboBox x:Name="Sec2StyleCombo" SelectedIndex="2">
+                                            <ComboBoxItem Content="Lowercase Roman (i, ii, iii)" Tag="r"/>
+                                            <ComboBoxItem Content="Uppercase Roman (I, II, III)" Tag="R"/>
+                                            <ComboBoxItem Content="Arabic Decimal (1, 2, 3)" Tag="D"/>
+                                            <ComboBoxItem Content="Uppercase Letters (A, B, C)" Tag="A"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="3,0,3,0">
+                                        <TextBlock Text="Optional Prefix" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="Sec2PrefixBox" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Margin="6,0,0,0">
+                                        <TextBlock Text="Start At" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="Sec2StartBox" Text="1" Padding="6,4"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="Apply Page Labels..." Style="{StaticResource PrimaryButton}" Padding="16,8" HorizontalAlignment="Right" Click="ApplyPageLabels_Click"/>
                     </StackPanel>
                 </TabItem>
             </TabControl>

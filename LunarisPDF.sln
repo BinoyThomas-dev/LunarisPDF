@@ -4,6 +4,8 @@ VisualStudioVersion = 17.8.34330.188
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunarisPDF", "src\LunarisPDF\LunarisPDF.csproj", "{A8E5F210-6C4D-4B29-9F7A-3D2E1B4C8A90}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LunarisPDF.OfficeAddin", "src\LunarisPDF.OfficeAddin\LunarisPDF.OfficeAddin.csproj", "{B9F4C321-7D5E-4C3A-8E6B-4E3F2C5D9B01}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -14,6 +16,10 @@ Global
 		{A8E5F210-6C4D-4B29-9F7A-3D2E1B4C8A90}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A8E5F210-6C4D-4B29-9F7A-3D2E1B4C8A90}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A8E5F210-6C4D-4B29-9F7A-3D2E1B4C8A90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B9F4C321-7D5E-4C3A-8E6B-4E3F2C5D9B01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B9F4C321-7D5E-4C3A-8E6B-4E3F2C5D9B01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B9F4C321-7D5E-4C3A-8E6B-4E3F2C5D9B01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B9F4C321-7D5E-4C3A-8E6B-4E3F2C5D9B01}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

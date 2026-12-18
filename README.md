@@ -14,13 +14,22 @@
     <img src="https://img.shields.io/badge/Microsoft_Store-Download-1C3F80?style=for-the-badge&logo=microsoft&logoColor=white" alt="Download from Microsoft Store" />
   </a>
   <a href="https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.8.0-0F244E?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v1.8.0" />
+    <img src="https://img.shields.io/badge/Release-v1.9.0-0F244E?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v1.9.0" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Windows_10%2F11_x64-1E3A6E?style=for-the-badge" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge" alt="MIT License" />
 </p>
 
 ---
+
+## What's New in v1.9.0 (Power-User Edition)
+
+- **True Searchable OCR Text Layer**: Turn scanned PDFs into `Ctrl+F` searchable, copy-selectable documents offline without altering a single pixel of the original scan, with Windows OCR language selection.
+- **Visual Drag-and-Drop Page Organizer**: Reorder pages visually in a live thumbnail grid, multi-select for bulk rotate/delete, or **Ctrl+Drag** thumbnails straight onto your Desktop or File Explorer to extract them as a new PDF.
+- **Whiteout, Rubber Stamps & Image Insert**: Erase dark scan edges with opaque Whiteout boxes, stamp pages with dated vector stamps (`APPROVED`, `CONFIDENTIAL`, `DRAFT`, `PAID`, `VOID`), or place PNG/JPG images directly on pages.
+- **Annotation Summary Export & Roman Page Labels**: Export all review notes and highlights to Markdown (`.md`) or CSV (`.csv`), and set Roman front-matter / Arabic body page labels (`i, ii, iii` -> `1, 2, 3`).
+- **Microsoft Office Ribbon Add-in (Word, Excel & PowerPoint)**: Adds a native **Lunaris PDF** tab directly inside Word, Excel, and PowerPoint for one-click *Create PDF & Open*, *Create & Compress*, and *Create & Privacy Scrub* — 100% offline, zero admin rights required (enable during setup or anytime in **Preferences**).
+- **Windows Explorer Quick Actions & CLI**: Right-click any `.pdf` in File Explorer to Compress, Run Searchable OCR, Split Pages, or Export to Markdown — or automate with `--compress`, `--ocr`, `--split`, `--merge`, and `--to-markdown`.
 
 ## What's New in v1.8.0 (Phase 2 Pro Toolkit)
 
@@ -66,7 +75,7 @@ See the full release history in [CHANGELOG.md](CHANGELOG.md).
 Install directly with automatic updates from the [Microsoft Store](https://apps.microsoft.com/detail/9N8MSSNG3BCF?hl=en-us&gl=IN&ocid=pdpshare).
 
 ### Option 2 — GitHub Releases (Installer or Portable)
-Download the latest Windows x64 installer (`LunarisPDF-Setup-1.8.0-x64.exe`) or self-contained portable ZIP from [GitHub Releases](https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest).
+Download the latest Windows x64 installer (`LunarisPDF-Setup-1.9.0-x64.exe`) or self-contained portable ZIP from [GitHub Releases](https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest).
 
 ---
 

@@ -24,7 +24,32 @@ public partial class PreferencesDialog : Window
         if (StoreEnvironmentService.IsMicrosoftStoreInstall)
             ChkAutoUpdates.Visibility = Visibility.Collapsed;
 
-        SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindows11DarkChrome(this);
+        RefreshOfficeStatus();
+        SourceInitialized += (_, _) => WindowsThemeHelper.ApplyWindowTheme(this, App.IsDarkTheme);
+    }
+
+    private void RefreshOfficeStatus()
+    {
+        bool connected = OfficeAddinRegistrationService.IsRegistered();
+        OfficeStatusText.Text = connected
+            ? "Connected: 'Lunaris PDF' ribbon tab is registered for Word, Excel, and PowerPoint."
+            : "Not connected: Add a native 'Lunaris PDF' tab to Microsoft Word, Excel, and PowerPoint (100% offline, no admin needed).";
+        ConnectOfficeBtn.IsEnabled = !connected;
+        DisconnectOfficeBtn.IsEnabled = connected;
+    }
+
+    private void ConnectOffice_Click(object sender, RoutedEventArgs e)
+    {
+        var (ok, msg) = OfficeAddinRegistrationService.RegisterCurrentUser();
+        RefreshOfficeStatus();
+        System.Windows.MessageBox.Show(msg, "Microsoft Office Integration", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+    }
+
+    private void DisconnectOffice_Click(object sender, RoutedEventArgs e)
+    {
+        var (ok, msg) = OfficeAddinRegistrationService.UnregisterCurrentUser();
+        RefreshOfficeStatus();
+        System.Windows.MessageBox.Show(msg, "Microsoft Office Integration", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
     private void SelectInterval(int minutes)

@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using LunarisPDF.Helpers;
 using LunarisPDF.Models;
+using LunarisPDF.Services;
 
 namespace LunarisPDF;
 
@@ -15,7 +16,7 @@ public partial class App : System.Windows.Application
         get
         {
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v is null ? "1.8.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+            return v is null ? "1.9.0" : $"{v.Major}.{v.Minor}.{v.Build}";
         }
     }
     public const string PublisherName = "Blue Moon Foundation";
@@ -39,8 +40,16 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private void Application_Startup(object sender, StartupEventArgs e)
+    private async void Application_Startup(object sender, StartupEventArgs e)
     {
+        if (CliCommandService.IsCliInvocation(e.Args))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            int exitCode = await CliCommandService.ExecuteAsync(e.Args);
+            Shutdown(exitCode);
+            return;
+        }
+
         var settings = AppSettings.Load();
         ApplyTheme(settings.Theme);
 
