@@ -1,121 +1,97 @@
 <p align="center">
-<img src="src/LunarisPDF/Assets/lunaris-logo.png" alt="Lunaris PDF Logo" width="128" />
+  <img src="src/LunarisPDF/Assets/lunaris-logo.png" alt="Lunaris PDF Logo" width="128" />
 </p>
 
 <h1 align="center">Lunaris PDF</h1>
 
 <p align="center">
-<strong>Fast, private, 100% offline PDF reader, editor, form filler, and document toolkit for Windows.</strong><br/>
-Free &amp; open-source (MIT License) — published by <strong>Blue Moon Foundation</strong>.
+  <strong>Fast, private, 100% offline PDF reader, editor, form filler, markup studio, and document toolkit for Windows.</strong><br/>
+  Free &amp; open-source (MIT License) — published by <strong>Blue Moon Foundation</strong>.
 </p>
 
 <p align="center">
-<a href="https://apps.microsoft.com/detail/9N8MSSNG3BCF?hl=en-us&gl=IN&ocid=pdpshare">
-<img src="https://img.shields.io/badge/Microsoft_Store-Download-1C3F80?style=for-the-badge&logo=microsoft&logoColor=white" alt="Download from Microsoft Store" />
-</a>
-<a href="https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest">
-<img src="https://img.shields.io/badge/Release-v1.7.0-0F244E?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v1.7.0" />
-</a>
-<img src="https://img.shields.io/badge/Platform-Windows_10%2F11_x64-1E3A6E?style=for-the-badge" alt="Windows 10/11 x64" />
-<img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge" alt="MIT License" />
+  <a href="https://apps.microsoft.com/detail/9N8MSSNG3BCF?hl=en-us&gl=IN&ocid=pdpshare">
+    <img src="https://img.shields.io/badge/Microsoft_Store-Download-1C3F80?style=for-the-badge&logo=microsoft&logoColor=white" alt="Download from Microsoft Store" />
+  </a>
+  <a href="https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest">
+    <img src="https://img.shields.io/badge/Release-v1.8.0-0F244E?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release v1.8.0" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Windows_10%2F11_x64-1E3A6E?style=for-the-badge" alt="Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge" alt="MIT License" />
 </p>
 
-## What's New in v1.7.0
+---
 
-* **Continuous Smooth Scroll & Direct Text Copy**: Scroll seamlessly through multi-page PDFs with `Ctrl + Mouse Wheel` zoom, background next-page pre-warming for instant page turns, and direct drag-to-select text copying (`Ctrl + C`).
+## What's New in v1.8.0 (Phase 2 Pro Toolkit)
 
-* **Table of Contents & Personal Bookmarks**: Browse embedded document outlines in the new **Contents** sidebar tab, save personal local page bookmarks, and track live reading progress.
+- **Draw & Markup Studio**: Draw crisp vector freehand ink, arrows, callout rectangles, highlight bars, underlines, and strikethroughs directly over PDF pages with color/width controls, stroke undo, and `Ctrl + Z` backup recovery.
+- **Privacy Sanitizer & Archival Export**: Inspect hidden metadata, XMP streams, active script triggers, and signature fields offline—scrub identifying metadata in one click or export a flat, zero-metadata archival PDF.
+- **Headers, Footers, Bates Numbering & Margin Crop**: Stamp dynamic headers/footers (`{page}`, `{total}`, `{date}`, `{file}`) and sequential Bates numbers for legal/office documents, or trim white margins non-destructively.
+- **Offline Read Aloud (Text-to-Speech) & Smart Split**: Listen to any PDF page offline via built-in Windows speech voices (`0.7x`–`1.8x` speed), and split large PDFs automatically by Table of Contents bookmarks, every N pages, or single pages.
+- **PDF to Markdown (`.md`) & Booklet / N-Up Print Layout**: Export structured Markdown with auto-detected headings and bullets, or impose vector 2-Up Landscape, 4-Up Grid, and Saddle-Stitch Booklet PDFs for double-sided printing.
 
-* **Offline Interactive PDF Form Filler (`AcroForm`)**: Fill text fields, checkboxes, and dropdowns locally without executing PDF JavaScript or XFA, with optional **Flatten & Save** to lock completed forms read-only.
+See the full release history in [CHANGELOG.md](CHANGELOG.md).
 
-* **Batch Processing Studio**: Process up to 100 PDFs in a single offline run—optimize file size, add watermarks, password-protect, merge files, or bulk-export to Word (`.docx`) and PNG images with magic-byte safety checks, cancellation support, and atomic saves.
-
-* **Refreshed Sapphire & White `LP` Icon**: Clean monogram squircle icon across desktop shortcuts, Windows taskbar, Start Menu tiles (with full unplated MSIX targetsize support), and Microsoft Store assets.
-
-See the full release history in [CHANGELOG.md](https://www.google.com/search?q=CHANGELOG.md).
+---
 
 ## Core Features
 
-### Reading & Navigation
+### Reading & Accessibility
+- Modern Fluent Ribbon interface with live **Light & Dark Mode** switching across all windows and dialogs.
+- **Continuous Smooth Scroll**, `Ctrl + Mouse Wheel` zoom, background next-page pre-warming, and direct drag-to-copy text (`Ctrl + C`).
+- **Clean Reader View** (`Ctrl + Shift + R` / `Esc`), **Offline Read Aloud (TTS)**, multi-document tabs, Two-Page Facing Spread, **Contents (Table of Contents) & Personal Bookmarks** sidebar, and live reading progress.
+- Dedicated minimal `.pdf` document file icon and one-click Windows Default PDF App setup.
 
-* Modern Fluent Ribbon interface with live **Light & Dark Mode** switching across all windows and dialogs.
+### Editing, Markup, Forms & Signatures
+- **Draw & Markup Studio** (vector pen, arrows, rectangles, highlights, underlines, strikethroughs), plus Select & Edit Text, typewriter annotations, sticky notes, watermarks, headers/footers, and Bates numbering.
+- **Offline Interactive PDF Form Filler (`AcroForm`)** with optional **Flatten & Save** (zero PDF JavaScript or XFA execution).
+- Built-in **Signature Pad** (draw or import a PNG signature) with local signature request tracking, plus standalone HTML + PDF Web Form builder.
 
-* **Clean Reader View** (`Ctrl + Shift + R` / `Esc`) with a floating minimal reader bar for distraction-free reading.
-
-* Multi-document tabs, Two-Page Facing Spread, Fit Width / Fit Page, Full Screen (`F11`), and continuous smooth scrolling.
-
-* Dedicated minimal `.pdf` document file icon and one-click Windows Default PDF App setup.
-
-### Editing, Annotations & Forms
-
-* Select and edit text directly on pages, add text annotations, highlight bands, sticky notes, watermarks, and page numbers.
-
-* Fill interactive **AcroForm** PDFs offline and optionally flatten fields before saving.
-
-* Built-in **Signature Pad** (draw or import a PNG signature) with local signature request tracking.
-
-* Create standalone HTML Web Forms paired with matching PDF forms.
-
-### Conversion, OCR & Page Organization
-
-* **100% Offline Bidirectional Conversion**: Convert between PDF and **Word (`.docx`)**, **Excel (`.xlsx`)**, **PowerPoint (`.pptx`)**, and **PNG / JPG** images.
-
-* **Offline OCR**: Extract editable text from scanned PDFs using Windows' built-in OCR engine.
-
-* **Page Tools & Comparison**: Merge, split, extract, reorder, rotate, delete pages, optimize/compress PDFs (Lossless, 150 DPI Balanced, 96 DPI Compact), and **compare two PDFs side-by-side** with text diff.
-
-* **Batch Processing Studio**: Run bulk optimization, watermarking, password protection, merging, or Word/PNG export across up to 100 PDFs locally.
+### Conversion, OCR, Organization & Batch Studio
+- **100% Offline Bidirectional Conversion**: Convert between PDF and **Word (`.docx`)**, **Excel (`.xlsx`)**, **PowerPoint (`.pptx`)**, **Markdown (`.md`)**, and **PNG / JPG** images.
+- **Offline OCR**: Extract editable text from scanned PDFs using Windows' built-in OCR engine.
+- **Page Tools, Smart Split & Booklet Layout**: Merge, split by bookmarks or N pages, reorder, rotate, delete, crop margins, optimize/compress (Lossless / 150 DPI / 96 DPI), impose 2-Up/4-Up/Booklet layouts, and **compare two PDFs side-by-side**.
+- **Batch Processing Studio**: Optimize, watermark, password-protect, merge, or export up to 100 PDFs at once offline.
 
 ### Privacy & Security by Design
+- **100% Offline & Zero Telemetry**: Every document stays strictly on your PC—no accounts, no cloud uploads, no tracking.
+- **Static Safe Rendering & Privacy Sanitizer**: Zero PDF JavaScript or XFA execution, `%PDF-` magic-byte checks, one-click metadata scrubbing, and flat archival PDF export.
+- **True Permanent Redaction & Encryption**: Rasterized permanent redaction, password encryption, atomic temp writes, and optional local AutoSave recovery snapshots (1–15 min).
 
-* **100% Offline & Zero Telemetry**: Every document stays strictly on your PC—no accounts, no cloud uploads, no tracking.
-
-* **Static Safe Rendering**: Zero PDF JavaScript or XFA execution; strict `%PDF-` magic-byte validation on input files.
-
-* **True Permanent Redaction**: Burns black redaction bars directly into rasterized page pixels so sensitive data cannot be recovered.
-
-* **Password Protection & Atomic Saves**: Encrypt PDFs with password protection, use private atomic temp writes, and enable optional local AutoSave recovery snapshots (1–15 minute intervals).
+---
 
 ## Installation
 
 ### Option 1 — Microsoft Store (Recommended)
-
 Install directly with automatic updates from the [Microsoft Store](https://apps.microsoft.com/detail/9N8MSSNG3BCF?hl=en-us&gl=IN&ocid=pdpshare).
 
 ### Option 2 — GitHub Releases (Installer or Portable)
+Download the latest Windows x64 installer (`LunarisPDF-Setup-1.8.0-x64.exe`) or self-contained portable ZIP from [GitHub Releases](https://github.com/BinoyThomas-dev/LunarisPDF/releases/latest).
 
-Download the latest Windows x64 installer (`LunarisPDF-Setup-1.7.0-x64.exe`) or self-contained portable ZIP from [GitHub Releases](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FBinoyThomas-dev%2FLunarisPDF%2Freleases%2Flatest).
-
-## Useful Keyboard Shortcuts
-
-| Shortcut | Action | 
-| ----- | ----- | 
-| `Ctrl + O` | Open PDF | 
-| `Ctrl + S` | Save PDF | 
-| `Ctrl + C` | Copy selected text directly from page | 
-| `Ctrl + Wheel` | Smooth zoom in / out | 
-| `Ctrl + Shift + R` | Toggle Clean Reader View (`Esc` to exit) | 
-| `F11` | Toggle Full Screen | 
+---
 
 ## Building from Source
 
-**Requirements:** Windows 10/11 (x64) and [.NET 8 SDK](https://www.google.com/search?q=https%3A%2F%2Fdotnet.microsoft.com%2Fdownload%2Fdotnet%2F8.0).
+**Requirements:** Windows 10/11 (x64) and [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 
-```
+```powershell
 git clone https://github.com/BinoyThomas-dev/LunarisPDF.git
 cd LunarisPDF
 dotnet publish src/LunarisPDF/LunarisPDF.csproj -c Release -r win-x64 --self-contained true -o dist/LunarisPDF-Portable
-
 ```
+
+---
 
 ## Support the Project
 
 Lunaris PDF is completely free and open-source with no subscriptions or paywalls. If it saves you time, you can support ongoing development here:
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-Support_Development-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/binoythomas)
+
+---
+
 ## Publisher & License
 
-* **Publisher:** Blue Moon Foundation
-
-* **Lead Developer:** Binoy Thomas ([@BinoyThomas-dev](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FBinoyThomas-dev))
-
-* **License:** [MIT License](https://www.google.com/search?q=LICENSE)
+- **Publisher:** Blue Moon Foundation
+- **Lead Developer:** Binoy Thomas ([@BinoyThomas-dev](https://github.com/BinoyThomas-dev))
+- **License:** [MIT License](LICENSE)

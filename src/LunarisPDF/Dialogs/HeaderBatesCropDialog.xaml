@@ -1,0 +1,97 @@
+<Window x:Class="LunarisPDF.Dialogs.HeaderBatesCropDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Headers, Footers, Bates &amp; Crop — Lunaris PDF" Width="640" SizeToContent="Height" MaxHeight="700"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
+        Background="{DynamicResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+            <TextBlock Text="Headers, Footers, Bates Numbering &amp; Page Crop" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Format legal, academic, or office PDFs offline. Tokens: {page}, {total}, {date}, {file}." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,12"/>
+
+            <TabControl x:Name="LayoutTabs" Background="Transparent" BorderBrush="{DynamicResource BorderSubtleBrush}">
+                <TabItem Header="Headers, Footers &amp; Bates">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Header (Left / Center / Right)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBox x:Name="HeaderLeftBox" Grid.Column="0" Margin="0,0,6,0" Padding="7,5" ToolTip="Header Left"/>
+                            <TextBox x:Name="HeaderCenterBox" Grid.Column="1" Margin="3,0,3,0" Padding="7,5" ToolTip="Header Center"/>
+                            <TextBox x:Name="HeaderRightBox" Grid.Column="2" Margin="6,0,0,0" Padding="7,5" ToolTip="Header Right"/>
+                        </Grid>
+
+                        <TextBlock Text="Footer (Left / Center / Right)" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBox x:Name="FooterLeftBox" Grid.Column="0" Margin="0,0,6,0" Padding="7,5" Text="{}{file}"/>
+                            <TextBox x:Name="FooterCenterBox" Grid.Column="1" Margin="3,0,3,0" Padding="7,5" Text="Page {page} of {total}"/>
+                            <TextBox x:Name="FooterRightBox" Grid.Column="2" Margin="6,0,0,0" Padding="7,5" Text="{}{date}"/>
+                        </Grid>
+
+                        <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <CheckBox x:Name="EnableBatesCheck" Content="Enable Sequential Bates Numbering" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                        <TextBlock Text="Prefix" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="BatesPrefixBox" Text="EXHIBIT-" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0,3,0">
+                                        <TextBlock Text="Start #" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="BatesStartBox" Text="1" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="3,0,3,0">
+                                        <TextBlock Text="Digits" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <TextBox x:Name="BatesDigitsBox" Text="6" Padding="6,4"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Margin="6,0,0,0">
+                                        <TextBlock Text="Corner" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                        <ComboBox x:Name="BatesCornerCombo" SelectedIndex="0">
+                                            <ComboBoxItem Content="Bottom Right" Tag="BottomRight"/>
+                                            <ComboBoxItem Content="Bottom Left" Tag="BottomLeft"/>
+                                            <ComboBoxItem Content="Top Right" Tag="TopRight"/>
+                                            <ComboBoxItem Content="Top Left" Tag="TopLeft"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                <TextBlock Text="Page Range (blank = all pages, e.g. 1-5, 8)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBox x:Name="HfRangeBox" Padding="7,5"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Font Size (pt)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBox x:Name="FontSizeBox" Text="9.5" Padding="7,5"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Content="Apply Headers / Bates..." Style="{StaticResource PrimaryButton}" Padding="16,8" HorizontalAlignment="Right" Click="ApplyHeaders_Click"/>
+                    </StackPanel>
+                </TabItem>
+
+                <TabItem Header="Crop Margins">
+                    <StackPanel Margin="12">
+                        <TextBlock Text="Non-destructively trim white margins (in PDF points; 72 pt = 1 inch, ~28 pt = 1 cm)." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0"><TextBlock Text="Top (pt)" FontSize="11.5"/><TextBox x:Name="CropTopBox" Text="24" Padding="7,5"/></StackPanel>
+                            <StackPanel Grid.Column="1" Margin="3,0,3,0"><TextBlock Text="Bottom (pt)" FontSize="11.5"/><TextBox x:Name="CropBottomBox" Text="24" Padding="7,5"/></StackPanel>
+                            <StackPanel Grid.Column="2" Margin="3,0,3,0"><TextBlock Text="Left (pt)" FontSize="11.5"/><TextBox x:Name="CropLeftBox" Text="24" Padding="7,5"/></StackPanel>
+                            <StackPanel Grid.Column="3" Margin="6,0,0,0"><TextBlock Text="Right (pt)" FontSize="11.5"/><TextBox x:Name="CropRightBox" Text="24" Padding="7,5"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Page Range (blank = all pages)" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBox x:Name="CropRangeBox" Padding="7,5" Margin="0,2,0,14"/>
+                        <Button Content="Apply Margin Crop..." Style="{StaticResource PrimaryButton}" Padding="16,8" HorizontalAlignment="Right" Click="ApplyCrop_Click"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+
+            <Button Content="Cancel" Style="{StaticResource ToolbarButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Cancel_Click"/>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

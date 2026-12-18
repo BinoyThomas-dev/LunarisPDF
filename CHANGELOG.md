@@ -2,6 +2,15 @@
 
 All notable changes to **Lunaris PDF** (Blue Moon Foundation / Binoy Thomas) are documented here.
 
+## [1.8.0] — 2026-12-18 (Phase 2 Pro Toolkit)
+### Added
+- **Draw & Markup Studio (`PdfMarkupService` / `MarkupStudioDialog`):** Draw crisp vector freehand pen ink, arrows, rectangles, highlights, underlines, and strikethroughs directly over rendered PDF pages with custom colors, stroke widths, stroke undo, and in-place `Ctrl+Z` backup support.
+- **Privacy Sanitizer & Archival Export (`PdfPrivacyService` / `PrivacySanitizerDialog`):** Inspect hidden document metadata, XMP streams, active script/action dictionaries, and digital signature fields offline; scrub identifying metadata and scripts in one click or export a flat, static archival PDF.
+- **Headers, Footers, Bates Numbering & Margin Crop (`PdfLayoutService` / `HeaderBatesCropDialog`):** Add dynamic headers/footers (`{page}`, `{total}`, `{date}`, `{file}`), sequential Bates numbering with custom prefixes/digits/corners, and non-destructive `CropBox` margin trimming across all pages or custom ranges.
+- **Offline Read Aloud (Text-to-Speech) (`PdfSpeechService` / `ReadAloudDialog`):** Listen to PDF pages 100% offline via Windows built-in speech synthesis with installed voice selection, `0.7x`–`1.8x` speed control, pause/resume, and automatic temp audio cleanup.
+- **Smart Split PDF (`PdfSmartSplitService` / `SmartSplitDialog`):** Automatically split large PDFs by top-level Table of Contents bookmarks (named after each chapter), by fixed N-page chunks, or into individual single-page PDFs without altering the original file.
+- **PDF to Markdown (`.md`) & Booklet / N-Up Print Layout (`PdfMarkdownAndBookletService` / `BookletLayoutDialog`):** Export structured Markdown with typography-inferred headings and bullet lists, and generate vector 2-Up Landscape, 4-Up Grid, or Saddle-Stitch Booklet PDFs with zero quality loss.
+
 ## [1.7.0] — 2026-12-14
 ### Added
 - **Continuous Smooth Scroll & `Ctrl+Wheel` Zoom:** Seamlessly scroll across pages without manual clicking, zoom smoothly with `Ctrl + Mouse Wheel`, and benefit from background next-page LRU pre-warming for instant low-RAM page transitions.
@@ -9,6 +18,7 @@ All notable changes to **Lunaris PDF** (Blue Moon Foundation / Binoy Thomas) are
 - **Bookmarks / Table of Contents (`Outline`) Sidebar Tab:** Added a **Contents** tab alongside `Pages` and `Search` that extracts hierarchical PDF outlines offline via `PdfPig`, supports personal local page bookmarks, and shows a live reading progress indicator.
 - **Interactive PDF Form Filler (`AcroForm`) + Flatten & Save:** Fill text boxes, checkboxes, and dropdowns inside interactive PDF forms 100% locally (with zero PDF JavaScript execution) and optionally flatten into a read-only copy.
 - **Batch Processing Studio:** Optimize, watermark, password-protect, merge, or export up to 100 PDFs at once into a separate output folder with live progress, cancellation, and per-file magic-byte validation.
+- **Refreshed Sapphire & White `LP` Icon:** Replaced app, installer, and MSIX Store/unplated taskbar icons with the clean Sapphire & White `LP` monogram.
 
 ### Security & Performance
 - Recursive outline depth and node-count caps prevent malformed or cyclic PDF outlines from crashing or freezing the reader.

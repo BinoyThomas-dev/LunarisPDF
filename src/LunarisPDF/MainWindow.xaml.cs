@@ -1488,4 +1488,219 @@ public partial class MainWindow : Window
         dlg.ShowDialog();
     }
 
+
+    // =========================================================================
+    // v1.8.0 Phase 2 Features
+    // =========================================================================
+
+    private void MarkupStudio_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        try
+        {
+            var pageImg = _renderer.RenderPage(_activeTab!.FilePath, _activeTab.CurrentPage - 1, 1.35, ReadingMode.Daylight);
+            var dlg = new MarkupStudioDialog(pageImg, _activeTab.CurrentPage) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+
+            if (dlg.SaveInPlace)
+            {
+                if (_undoBackups.TryGetValue(_activeTab.FilePath, out var oldB)) SecurityService.SafeDeleteFile(oldB);
+                _undoBackups[_activeTab.FilePath] = SecurityService.CreateUndoBackup(_activeTab.FilePath);
+                PdfMarkupService.ApplyMarkupToPage(_activeTab.FilePath, _activeTab.CurrentPage, dlg.Strokes, _activeTab.FilePath);
+                _renderer.InvalidateFileCache(_activeTab.FilePath);
+                RenderActivePage();
+                _ = LoadThumbnailsAsync(_activeTab);
+                SetStatus($"Applied {dlg.Strokes.Count} markup stroke(s) to page {_activeTab.CurrentPage} (Ctrl+Z to undo).");
+            }
+            else if (dlg.SaveAsCopy)
+            {
+                var save = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "PDF Document (*.pdf)|*.pdf",
+                    FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_marked.pdf"
+                };
+                if (save.ShowDialog() != true) return;
+                PdfMarkupService.ApplyMarkupToPage(_activeTab.FilePath, _activeTab.CurrentPage, dlg.Strokes, save.FileName);
+                OpenPdfFile(save.FileName, _activeTab.CurrentPage);
+                SetStatus($"Saved marked PDF \u2192 {Path.GetFileName(save.FileName)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"Could not apply markup:\n{ex.Message}", "Draw & Markup Studio", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void PrivacySanitizer_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        try
+        {
+            var report = PdfPrivacyService.Inspect(_activeTab!.FilePath);
+            var dlg = new PrivacySanitizerDialog(report) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+
+            if (dlg.RequestedSanitize)
+            {
+                var save = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "PDF Document (*.pdf)|*.pdf",
+                    FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_sanitized.pdf"
+                };
+                if (save.ShowDialog() != true) return;
+                PdfPrivacyService.SanitizeMetadata(_activeTab.FilePath, save.FileName, dlg.ClearTitle, dlg.StripActions);
+                OpenPdfFile(save.FileName);
+                SetStatus($"Scrubbed metadata & scripts \u2192 {Path.GetFileName(save.FileName)}");
+            }
+            else if (dlg.RequestedArchivalExport)
+            {
+                var save = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "PDF Document (*.pdf)|*.pdf",
+                    FileName = $"{Path.GetFileNameWithoutExtension(_activeTab.FilePath)}_archival.pdf"
+                };
+                if (save.ShowDialog() != true) return;
+                SetStatus("Creating clean static archival PDF...");
+                int pages = await Task.Run(() => PdfPrivacyService.CreateCleanArchivalPdf(_activeTab.FilePath, save.FileName));
+                OpenPdfFile(save.FileName);
+                SetStatus($"Created clean archival PDF ({pages} pages) \u2192 {Path.GetFileName(save.FileName)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show($"Privacy Sanitizer error:\n{ex.Message}", "Privacy Sanitizer", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void HeadersBates_Click(object sender, RoutedEventArgs e) => OpenHeaderBatesCrop(startOnCrop: false);
+    private void CropMargins_Click(object sender, RoutedEventArgs e) => OpenHeaderBatesCrop(startOnCrop: true);
+
+    private void OpenHeaderBatesCrop(bool startOnCrop)
+    {
+        if (!RequireActiveDocument()) return;
+        var dlg = new HeaderBatesCropDialog(startOnCrop) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        try
+        {
+            string suffix = dlg.IsCropMode ? "_cropped.pdf" : "_formatted.pdf";
+            var save = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "PDF Document (*.pdf)|*.pdf",
+                FileName = $"{Path.GetFileNameWithoutExtension(_activeTab!.FilePath)}{suffix}"
+            };
+            if (save.ShowDialog() != true) return;
+
+            int affected = dlg.IsCropMode
+                ? PdfLayoutService.CropMargins(_activeTab.FilePath, save.FileName, dlg.CropTopPt, dlg.CropBottomPt, dlg.CropLeftPt, dlg.CropRightPt, dlg.CropRange)
+                : PdfLayoutService.ApplyHeadersFootersAndBates(_activeTab.FilePath, save.FileName, dlg.HeaderOptions!);
+
+            OpenPdfFile(save.FileName);
+            SetStatus(dlg.IsCropMode
+                ? $"Cropped margins on {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}"
+                : $"Applied headers/Bates to {affected} page(s) \u2192 {Path.GetFileName(save.FileName)}");
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Headers, Bates & Crop", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void ReadAloud_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        string path = _activeTab!.FilePath;
+        var dlg = new ReadAloudDialog(_activeTab.CurrentPage, _activeTab.PageCount, p => _search.GetPageText(path, p))
+        {
+            Owner = this
+        };
+        dlg.ShowDialog();
+    }
+
+    private async void SmartSplit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        var dlg = new SmartSplitDialog(_activeTab!.FilePath, _activeTab.PageCount) { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        try
+        {
+            SetStatus("Running Smart Split...");
+            string src = _activeTab.FilePath;
+            string outDir = dlg.OutputDirectory;
+            var res = await Task.Run(() => dlg.SelectedChoice switch
+            {
+                SmartSplitChoice.ByBookmarks => PdfSmartSplitService.SplitByTopLevelBookmarks(src, outDir),
+                SmartSplitChoice.EveryNPages => PdfSmartSplitService.SplitEveryNPages(src, outDir, dlg.PagesPerChunk),
+                _ => PdfSmartSplitService.SplitIntoSinglePages(src, outDir)
+            });
+
+            SetStatus($"Smart Split created {res.FilesCreated} PDF(s) in {res.OutputDirectory}");
+            System.Windows.MessageBox.Show(
+                $"Smart Split complete!\n\nCreated {res.FilesCreated} PDF file(s) in:\n{res.OutputDirectory}",
+                "Smart Split PDF",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Smart Split failed.");
+            System.Windows.MessageBox.Show(ex.Message, "Smart Split PDF", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void ExportMarkdown_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        var save = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "Markdown Document (*.md)|*.md",
+            FileName = $"{Path.GetFileNameWithoutExtension(_activeTab!.FilePath)}.md"
+        };
+        if (save.ShowDialog() != true) return;
+        try
+        {
+            SetStatus("Exporting structured Markdown...");
+            int pages = await Task.Run(() => PdfMarkdownAndBookletService.ExportPdfToMarkdown(_activeTab.FilePath, save.FileName));
+            SetStatus($"Exported {pages} page(s) to Markdown \u2192 {Path.GetFileName(save.FileName)}");
+            System.Windows.MessageBox.Show($"Exported {pages} page(s) to:\n{save.FileName}", "PDF to Markdown", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "PDF to Markdown", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void BookletLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        var dlg = new BookletLayoutDialog { Owner = this };
+        if (dlg.ShowDialog() != true) return;
+
+        string tag = dlg.SelectedMode switch
+        {
+            BookletLayoutMode.FourUpGrid => "4up",
+            BookletLayoutMode.SaddleStitchBooklet => "booklet",
+            _ => "2up"
+        };
+        var save = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "PDF Document (*.pdf)|*.pdf",
+            FileName = $"{Path.GetFileNameWithoutExtension(_activeTab!.FilePath)}_{tag}.pdf"
+        };
+        if (save.ShowDialog() != true) return;
+
+        try
+        {
+            SetStatus("Generating vector print layout...");
+            int sheets = await Task.Run(() => PdfMarkdownAndBookletService.CreateBookletOrNUpPdf(_activeTab.FilePath, save.FileName, dlg.SelectedMode, dlg.DrawPageBorders));
+            OpenPdfFile(save.FileName);
+            SetStatus($"Created {sheets} print sheet(s) \u2192 {Path.GetFileName(save.FileName)}");
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Booklet & N-Up Layout", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
 }

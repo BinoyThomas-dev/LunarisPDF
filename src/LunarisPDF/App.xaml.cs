@@ -15,7 +15,7 @@ public partial class App : System.Windows.Application
         get
         {
             var v = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            return v is null ? "1.7.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+            return v is null ? "1.8.0" : $"{v.Major}.{v.Minor}.{v.Build}";
         }
     }
     public const string PublisherName = "Blue Moon Foundation";
