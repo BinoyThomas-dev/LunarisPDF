@@ -61,7 +61,7 @@ public partial class MarkupStudioDialog : Window
         };
         if (pick.ShowDialog() != true) return;
         _selectedImagePath = pick.FileName;
-        PickedImageLabel.Text = Path.GetFileName(pick.FileName);
+        PickedImageLabel.Text = System.IO.Path.GetFileName(pick.FileName);
     }
 
     private (byte R, byte G, byte B) GetSelectedRgb()
