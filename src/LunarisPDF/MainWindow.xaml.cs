@@ -110,6 +110,61 @@ public partial class MainWindow : Window
         RibbonOrganize.Visibility = clicked == TabOrganizeBtn ? Visibility.Visible : Visibility.Collapsed;
         RibbonProtect.Visibility = clicked == TabProtectBtn ? Visibility.Visible : Visibility.Collapsed;
         RibbonView.Visibility = clicked == TabViewBtn ? Visibility.Visible : Visibility.Collapsed;
+
+        if (RibbonCardBar.Visibility != Visibility.Visible)
+        {
+            RibbonCardBar.Visibility = Visibility.Visible;
+            CollapseRibbonBtn.Content = "\u25B4";
+        }
+    }
+
+    private void ToggleRibbonCollapse_Click(object sender, RoutedEventArgs e)
+    {
+        bool collapsing = RibbonCardBar.Visibility == Visibility.Visible;
+        RibbonCardBar.Visibility = collapsing ? Visibility.Collapsed : Visibility.Visible;
+        CollapseRibbonBtn.Content = collapsing ? "\u25BE" : "\u25B4";
+    }
+
+    private void ToolsFilterBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (AllToolsStack == null) return;
+        string q = (ToolsFilterBox.Text ?? string.Empty).Trim();
+        TextBlock? activeHeader = null;
+        bool activeHeaderHasVisible = false;
+
+        foreach (UIElement child in AllToolsStack.Children)
+        {
+            if (child is TextBlock header && string.Equals(header.Tag?.ToString(), "Header", StringComparison.Ordinal))
+            {
+                if (activeHeader != null)
+                    activeHeader.Visibility = string.IsNullOrEmpty(q) || activeHeaderHasVisible ? Visibility.Visible : Visibility.Collapsed;
+                activeHeader = header;
+                activeHeaderHasVisible = false;
+            }
+            else if (child is System.Windows.Controls.Button btn)
+            {
+                if (string.IsNullOrEmpty(q))
+                {
+                    btn.Visibility = Visibility.Visible;
+                    activeHeaderHasVisible = true;
+                }
+                else
+                {
+                    string hay = (btn.Tag?.ToString() ?? string.Empty);
+                    if (btn.Content is StackPanel sp)
+                    {
+                        foreach (var tb in sp.Children.OfType<TextBlock>())
+                            hay += " " + tb.Text;
+                    }
+                    bool match = hay.Contains(q, StringComparison.OrdinalIgnoreCase);
+                    btn.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                    if (match) activeHeaderHasVisible = true;
+                }
+            }
+        }
+
+        if (activeHeader != null)
+            activeHeader.Visibility = string.IsNullOrEmpty(q) || activeHeaderHasVisible ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ToggleTheme_Click(object sender, RoutedEventArgs e)
