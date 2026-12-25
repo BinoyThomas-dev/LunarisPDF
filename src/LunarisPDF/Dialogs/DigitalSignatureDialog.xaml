@@ -1,0 +1,134 @@
+<Window x:Class="LunarisPDF.Dialogs.DigitalSignatureDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="X.509 Digital Signature &amp; Verification — Lunaris PDF" Width="740" Height="620" MinWidth="640" MinHeight="540"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Cryptographic Digital Signature (X.509 / PFX)" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Apply tamper-evident SHA-256 PKCS#7 digital signatures using your Windows Certificate Store or a .pfx / .p12 file, or verify existing signatures."
+                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+        </StackPanel>
+
+        <TabControl Grid.Row="1" x:Name="ModeTabs" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}">
+            <!-- TAB 1: SIGN DOCUMENT -->
+            <TabItem Header="Sign PDF with Certificate">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="1. Certificate Source" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <RadioButton x:Name="UseStoreRadio" Content="Windows Certificate Store (Current User)" IsChecked="True" Margin="0,0,20,0" Checked="SourceRadio_Changed"/>
+                            <RadioButton x:Name="UsePfxRadio" Content="PFX / P12 Certificate File" Checked="SourceRadio_Changed"/>
+                        </StackPanel>
+
+                        <Border x:Name="StorePanel" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="StoreCertCombo" Height="30" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                                <Button Grid.Column="1" Content="Refresh" Padding="12,4" Click="RefreshStore_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="PfxPanel" Visibility="Collapsed" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="PfxPathBox" Height="30" VerticalContentAlignment="Center" IsReadOnly="True" Margin="0,0,8,0"/>
+                                    <Button Grid.Column="1" Content="Browse .pfx / .p12..." Padding="12,4" Click="BrowsePfx_Click"/>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Certificate Password:" Width="135" VerticalAlignment="Center" FontSize="12"/>
+                                    <PasswordBox x:Name="PfxPasswordBox" Width="260" Height="28" VerticalContentAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="2. Signature Metadata" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Reason:" VerticalAlignment="Center" FontSize="12" Margin="0,0,0,8"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="ReasonBox" Text="I approve and sign this document" Height="28" VerticalContentAlignment="Center" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Location:" VerticalAlignment="Center" FontSize="12" Margin="0,0,0,8"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="LocationBox" Height="28" VerticalContentAlignment="Center" Margin="0,0,0,8"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Contact Info:" VerticalAlignment="Center" FontSize="12"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ContactBox" Height="28" VerticalContentAlignment="Center"/>
+                        </Grid>
+
+                        <TextBlock Text="3. Visible Signature Seal" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <CheckBox x:Name="VisibleStampCheck" Content="Stamp a visible X.509 signature seal onto the page" IsChecked="True" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,4">
+                            <TextBlock Text="Page:" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
+                            <TextBox x:Name="StampPageBox" Text="1" Width="56" Height="28" VerticalContentAlignment="Center" Margin="0,0,16,0"/>
+                            <TextBlock Text="Placement:" VerticalAlignment="Center" FontSize="12" Margin="0,0,6,0"/>
+                            <ComboBox x:Name="StampCornerCombo" Width="150" Height="28" SelectedIndex="0">
+                                <ComboBoxItem Content="Bottom Right" Tag="BottomRight"/>
+                                <ComboBoxItem Content="Bottom Left" Tag="BottomLeft"/>
+                                <ComboBoxItem Content="Top Right" Tag="TopRight"/>
+                                <ComboBoxItem Content="Top Left" Tag="TopLeft"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: VERIFY SIGNATURES -->
+            <TabItem x:Name="VerifyTab" Header="Verify Signatures in PDF">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock x:Name="VerifySummaryText" Text="Checking cryptographic signatures..." FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="Re-Verify" Padding="12,4" Click="Reverify_Click" HorizontalAlignment="Right"/>
+                    </DockPanel>
+                    <ListBox Grid.Row="1" x:Name="SignaturesList" Background="{DynamicResource BgPrimaryBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="10,8" Margin="2" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding StatusSummary}" FontWeight="SemiBold" FontSize="12.5"/>
+                                        <TextBlock Text="{Binding SignerLine}" FontSize="12" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding DetailsLine}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Width="92" Height="34" Margin="0,0,10,0" Click="Cancel_Click"/>
+                <Button x:Name="SignBtn" Content="Sign &amp; Save PDF" Width="150" Height="34" FontWeight="SemiBold" Click="SignPdf_Click"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

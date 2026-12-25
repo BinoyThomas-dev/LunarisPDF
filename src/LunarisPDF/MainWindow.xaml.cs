@@ -1856,4 +1856,78 @@ public partial class MainWindow : Window
         }
     }
 
+
+    // =========================================================================
+    // v2.0.0 Flagship Features: X.509 Digital Sign, Form Designer, Scanner WIA
+    // =========================================================================
+
+    private void DigitalSignPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        try
+        {
+            var dlg = new DigitalSignatureDialog(_activeTab!.FilePath, _activeTab.PageCount, _activeTab.CurrentPage)
+            {
+                Owner = this
+            };
+            if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.SignedOutputPath))
+            {
+                OpenPdfFile(dlg.SignedOutputPath, _activeTab.CurrentPage);
+                SetStatus($"Digitally signed PDF saved \u2192 {System.IO.Path.GetFileName(dlg.SignedOutputPath)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(this,
+                $"Could not open Digital Signature studio:\n{ex.Message}",
+                "X.509 Digital Signature", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void FormDesigner_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RequireActiveDocument()) return;
+        try
+        {
+            var dlg = new FormDesignerDialog(_activeTab!.FilePath, _renderer, _activeTab.PageCount, _activeTab.CurrentPage - 1)
+            {
+                Owner = this
+            };
+            if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.SavedOutputPath))
+            {
+                OpenPdfFile(dlg.SavedOutputPath, _activeTab.CurrentPage);
+                SetStatus($"Saved fillable AcroForm PDF \u2192 {System.IO.Path.GetFileName(dlg.SavedOutputPath)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(this,
+                $"Could not open Form Field Designer:\n{ex.Message}",
+                "Visual AcroForm Field Designer", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ScanToPdf_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dlg = new ScannerImportDialog { Owner = this };
+            if (dlg.ShowDialog() == true && !string.IsNullOrWhiteSpace(dlg.CreatedPdfPath))
+            {
+                OpenPdfFile(dlg.CreatedPdfPath, 1);
+                SetStatus($"Created scanned PDF \u2192 {System.IO.Path.GetFileName(dlg.CreatedPdfPath)}");
+                if (dlg.RequestOcrAfterOpen)
+                {
+                    OcrScan_Click(this, new RoutedEventArgs());
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(this,
+                $"Could not open Scanner Import studio:\n{ex.Message}",
+                "Direct Scanner Import", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
 }

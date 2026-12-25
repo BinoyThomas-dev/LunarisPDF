@@ -1,7 +1,7 @@
 <Window x:Class="LunarisPDF.Dialogs.WhatsNewDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="What's New in Lunaris PDF v1.9.0" Width="580" SizeToContent="Height" MaxHeight="680"
+        Title="What's New in Lunaris PDF v2.0.0" Width="580" SizeToContent="Height" MaxHeight="680"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip"
         Background="{DynamicResource BgPrimaryBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
     <Grid Margin="24">
@@ -12,13 +12,22 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-            <TextBlock Text="What's New in Lunaris PDF v1.9.0" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Text="What's New in Lunaris PDF v2.0.0" FontSize="20" FontWeight="SemiBold"/>
             <TextBlock Text="Power-User Edition &#x2022; Blue Moon Foundation &#x2022; 100% Offline" FontSize="12" Foreground="{DynamicResource AccentBrush}" Margin="0,3,0,0"/>
         </StackPanel>
 
         <Border Grid.Row="1" Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
+                <Border Background="{DynamicResource BgSurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="v2.0.0 Flagship Release — Open Folio L Brand Refresh" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock Text="• Cryptographic X.509 / PFX Digital Signatures: Sign PDFs with SHA-256 PKCS#7 certificates from Windows Certificate Store or .pfx files, and verify signature integrity." TextWrapping="Wrap" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Visual AcroForm Field Designer: Draw fillable text boxes, multiline areas, checkboxes, dropdowns, and signature boxes directly onto any PDF." TextWrapping="Wrap" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBlock Text="• Direct Scanner Import &amp; Auto-Deskew: Capture pages from flatbed or ADF scanners via native Windows WIA with automatic straightening and contrast cleanup." TextWrapping="Wrap" FontSize="12" Margin="0,0,0,4"/>
+                        <TextBlock Text="• New Open Folio L Hybrid Icon: Razor-sharp taskbar icon paired with Lunaris wordmark Store and tile branding." TextWrapping="Wrap" FontSize="12"/>
+                    </StackPanel>
+                </Border>
                     <TextBlock Text="1. True Searchable OCR Text Layer (Offline)" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,2"/>
                     <TextBlock Text="Embed an invisible, word-aligned text layer directly onto scanned PDFs using Windows OCR — keeping your original scan appearance 100% intact while unlocking Ctrl+F search and drag-copy." FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
